@@ -34,11 +34,18 @@ const router = createRouter({
           meta: { title: 'Dashboard' }
         },
         {
-          path: 'infrastructure/:pathMatch(.*)*',
-          name: 'infrastructure',
+          path: 'origin/:pathMatch(.*)*',
+          name: 'origin',
           component: () => import('@/views/MicroFrontendView.vue'),
-          props: { mfeName: 'infrastructure' },
-          meta: { title: 'Infrastructure' }
+          props: { mfeName: 'origin' },
+          meta: { title: 'Origin' }
+        },
+        {
+          path: 'workloads/:pathMatch(.*)*',
+          name: 'workloads',
+          component: () => import('@/views/MicroFrontendView.vue'),
+          props: { mfeName: 'workloads' },
+          meta: { title: 'Workloads' }
         },
         {
           path: 'flows/:pathMatch(.*)*',
@@ -55,11 +62,11 @@ const router = createRouter({
           meta: { title: 'Assure' }
         },
         {
-          path: 'workloads/:pathMatch(.*)*',
-          name: 'workloads',
+          path: 'plateai/:pathMatch(.*)*',
+          name: 'plateai',
           component: () => import('@/views/MicroFrontendView.vue'),
-          props: { mfeName: 'workloads' },
-          meta: { title: 'Workloads' }
+          props: { mfeName: 'plateai' },
+          meta: { title: 'Plate AI' }
         }
       ]
     }

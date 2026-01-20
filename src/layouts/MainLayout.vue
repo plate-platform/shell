@@ -260,12 +260,18 @@ const servicesExpanded = ref(true)
 
 const services = [
   { 
-    name: 'Infrastructure', 
-    path: '/infrastructure', 
+    name: 'Origin', 
+    path: '/origin', 
     icon: ServerIcon,
     colorClass: 'text-blue-600 dark:text-blue-400',
     badge: 'NEW',
     badgeClass: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+  },
+  { 
+    name: 'Workloads', 
+    path: '/workloads', 
+    icon: CubeIcon,
+    colorClass: 'text-orange-600 dark:text-orange-400',
   },
   { 
     name: 'Flows', 
@@ -280,12 +286,6 @@ const services = [
     path: '/assure', 
     icon: BeakerIcon,
     colorClass: 'text-green-600 dark:text-green-400',
-  },
-  { 
-    name: 'Workloads', 
-    path: '/workloads', 
-    icon: CubeIcon,
-    colorClass: 'text-orange-600 dark:text-orange-400',
   },
 ]
 

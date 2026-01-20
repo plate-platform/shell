@@ -53,10 +53,11 @@ async function loadMicroFrontend() {
 
   try {
     const mfeMap = {
-      infrastructure: 'infrastructureMfe',
+      origin: 'originMfe',
+      workloads: 'workloadsMfe',
       flows: 'flowsMfe',
       assure: 'assureMfe',
-      workloads: 'workloadsMfe'
+      plateai: 'plateaiMfe'
     }
 
     const moduleName = mfeMap[props.mfeName]
