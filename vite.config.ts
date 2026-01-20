@@ -9,11 +9,11 @@ export default defineConfig({
     federation({
       name: 'shell',
       remotes: {
-        originMfe: 'http://localhost:3001/assets/remoteEntry.js',
-        workloadsMfe: 'http://localhost:3002/assets/remoteEntry.js',
-        assureMfe: 'http://localhost:3003/assets/remoteEntry.js',
-        flowsMfe: 'http://localhost:3004/assets/remoteEntry.js',
-        plateaiMfe: 'http://localhost:3005/assets/remoteEntry.js',
+        originMfe: 'http://localhost:3001/remoteEntry.js',
+        workloadsMfe: 'http://localhost:3002/remoteEntry.js',
+        assureMfe: 'http://localhost:3003/remoteEntry.js',
+        flowsMfe: 'http://localhost:3004/remoteEntry.js',
+        plateaiMfe: 'http://localhost:3005/remoteEntry.js',
       },
       shared: ['vue', 'vue-router', 'pinia']
     })
@@ -23,5 +23,10 @@ export default defineConfig({
   },
   server: { port: 3000 },
   preview: { port: 3000 },
-  build: { target: 'esnext' }
+  build: { 
+    target: 'esnext',
+    modulePreload: false,
+    minify: false,
+    cssCodeSplit: false
+  }
 })
