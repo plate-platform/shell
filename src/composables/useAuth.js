@@ -36,8 +36,8 @@ export function useAuth() {
         scope: config.AUTH_SCOPE || 'openid profile email',
         automaticSilentRenew: true,
         loadUserInfo: true,
-        // Use sessionStorage for better security
-        userStore: new WebStorageStateStore({ store: window.sessionStorage }),
+        // Use localStorage to share session across tabs
+        userStore: new WebStorageStateStore({ store: window.localStorage }),
         // PKCE for browser-based flows
         response_mode: 'query',
         filterProtocolClaims: true,

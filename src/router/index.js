@@ -91,13 +91,13 @@ router.beforeEach((to, from, next) => {
   }
 
   // Check if user is authenticated
-  // We check sessionStorage directly since composable might not be initialized yet
-  const oidcStorageKey = Object.keys(sessionStorage).find(key => 
-    key.startsWith('oidc.user:')
+  // We check localStorage directly since composable might not be initialized yet
+  const oidcStorageKey = Object.keys(localStorage).find(key => 
+    key.startsWith('oidc.user:') || key.startsWith('user:')
   )
   
   if (oidcStorageKey) {
-    const userData = JSON.parse(sessionStorage.getItem(oidcStorageKey))
+    const userData = JSON.parse(localStorage.getItem(oidcStorageKey))
     const isAuthenticated = userData && !userData.expired && userData.access_token
     
     if (isAuthenticated) {
