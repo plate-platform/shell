@@ -52,32 +52,41 @@ async function loadMicroFrontend() {
   error.value = null
 
   try {
-    const mfeMap = {
-      origin: 'originMfe',
-      workloads: 'workloadsMfe',
-      flows: 'flowsMfe',
-      assure: 'assureMfe',
-      plateai: 'plateaiMfe'
-    }
-
-    const moduleName = mfeMap[props.mfeName]
-    if (!moduleName) {
-      throw new Error(`Unknown micro frontend: ${props.mfeName}`)
-    }
-
-    // Dynamic import of the micro frontend
-    const module = await import(/* @vite-ignore */ moduleName + '/App')
+    // For now, just show a placeholder message
+    // Module Federation in dev mode requires additional setup
+    console.log(`Loading ${props.mfeName} micro frontend...`)
     
-    // Mount the micro frontend
-    if (module.default && mfeContainer.value) {
-      // This is a placeholder - actual mounting will depend on MFE implementation
-      console.log(`Loaded ${props.mfeName} micro frontend`, module)
+    // Create a simple iframe to load the MFE
+    if (mfeContainer.value) {
+      const mfeUrls = {
+        origin: 'http://localhost:3001',
+        workloads: 'http://localhost:3002',
+        flows: 'http://localhost:3004',
+        assure: 'http://localhost:3003',
+        plateai: 'http://localhost:3005'
+      }
+
+      const url = mfeUrls[props.mfeName]
+      if (!url) {
+        throw new Error(`Unknown micro frontend: ${props.mfeName}`)
+      }
+
+      // Create iframe to embed the MFE
+      const iframe = document.createElement('iframe')
+      iframe.src = url
+      iframe.style.width = '100%'
+      iframe.style.height = 'calc(100vh - 4rem)'
+      iframe.style.border = 'none'
+      iframe.style.borderRadius = '0.5rem'
+      
+      mfeContainer.value.innerHTML = ''
+      mfeContainer.value.appendChild(iframe)
     }
 
     loading.value = false
   } catch (err) {
     console.error(`Failed to load ${props.mfeName}:`, err)
-    error.value = `Unable to connect to ${props.mfeName} service. Please ensure the service is running.`
+    error.value = `Unable to connect to ${props.mfeName} service. Please ensure the service is running on its designated port.`
     loading.value = false
   }
 }
