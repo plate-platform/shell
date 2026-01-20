@@ -1,5 +1,5 @@
 <template>
-  <div class="page-container">
+  <div class="w-full h-full">
     <div v-if="loading" class="flex items-center justify-center h-64">
       <div class="text-center">
         <div class="w-16 h-16 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -9,7 +9,7 @@
       </div>
     </div>
 
-    <div v-else-if="error" class="card bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
+    <div v-else-if="error" class="card bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 m-6">
       <div class="flex items-start gap-4">
         <ExclamationTriangleIcon class="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-1" />
         <div>
@@ -26,7 +26,7 @@
       </div>
     </div>
 
-    <div v-else ref="mfeContainer"></div>
+    <div v-else ref="mfeContainer" class="w-full h-full"></div>
   </div>
 </template>
 
@@ -75,9 +75,9 @@ async function loadMicroFrontend() {
       const iframe = document.createElement('iframe')
       iframe.src = url
       iframe.style.width = '100%'
-      iframe.style.height = 'calc(100vh - 4rem)'
+      iframe.style.height = '100vh'
       iframe.style.border = 'none'
-      iframe.style.borderRadius = '0.5rem'
+      iframe.style.display = 'block'
       
       mfeContainer.value.innerHTML = ''
       mfeContainer.value.appendChild(iframe)
