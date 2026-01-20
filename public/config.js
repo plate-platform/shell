@@ -4,7 +4,7 @@ window.__PLATE_CONFIG__ = {
   APP_DESCRIPTION: 'Platform Engineering Solution',
   
   // Authentication
-  AUTH_ENABLED: true,
+  AUTH_ENABLED: false,
   AUTH_AUTHORITY: 'http://localhost:9000/application/o/plate-local/',
   AUTH_CLIENT_ID: 't0RJ9rFMpcSIij8FXjz9GaRa4SujhBkzl7X5A5eY',
   AUTH_REDIRECT_URI: 'http://localhost:3000/auth/callback',
