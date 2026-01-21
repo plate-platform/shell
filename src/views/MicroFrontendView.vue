@@ -44,22 +44,31 @@ const error = ref(null)
 const mfeIframe = ref(null)
 const { isAuthenticated } = useAuth()
 
-// Send token to iframe when it loads
+// Send token and theme to iframe when it loads
 function onIframeLoad() {
   const token = window.__PLATE_AUTH_TOKEN__ || localStorage.getItem('plate_auth_token')
+  const isDark = document.documentElement.classList.contains('dark')
   
-  console.log(`[MFE: ${props.mfeName}] Iframe loaded, sending token via postMessage`)
+  console.log(`[MFE: ${props.mfeName}] Iframe loaded, sending token and theme via postMessage`)
   
-  if (token && mfeIframe.value?.contentWindow) {
+  if (mfeIframe.value?.contentWindow) {
     // Send token to iframe
-    mfeIframe.value.contentWindow.postMessage({
-      type: 'plate:auth:token',
-      token: token
-    }, mfeUrls[props.mfeName])
+    if (token) {
+      mfeIframe.value.contentWindow.postMessage({
+        type: 'plate:auth:token',
+        token: token
+      }, mfeUrls[props.mfeName])
+      console.log(`[MFE: ${props.mfeName}] Token sent to iframe`)
+    } else {
+      console.warn(`[MFE: ${props.mfeName}] No token available to send to iframe`)
+    }
     
-    console.log(`[MFE: ${props.mfeName}] Token sent to iframe`)
-  } else {
-    console.warn(`[MFE: ${props.mfeName}] No token available to send to iframe`)
+    // Send theme to iframe
+    mfeIframe.value.contentWindow.postMessage({
+      type: 'plate:theme:changed',
+      theme: isDark ? 'dark' : 'light'
+    }, mfeUrls[props.mfeName])
+    console.log(`[MFE: ${props.mfeName}] Theme sent to iframe:`, isDark ? 'dark' : 'light')
   }
 }
 
@@ -86,11 +95,29 @@ onMounted(() => {
     }
   }
   
+  // Listen for theme changes and forward to iframe
+  const themeObserver = new MutationObserver(() => {
+    const isDark = document.documentElement.classList.contains('dark')
+    if (mfeIframe.value?.contentWindow) {
+      console.log(`[MFE: ${props.mfeName}] Theme changed, forwarding to iframe:`, isDark ? 'dark' : 'light')
+      mfeIframe.value.contentWindow.postMessage({
+        type: 'plate:theme:changed',
+        theme: isDark ? 'dark' : 'light'
+      }, mfeUrls[props.mfeName])
+    }
+  })
+  
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class']
+  })
+  
   window.addEventListener('plate:auth:token-changed', handleTokenChange)
   
   // Cleanup on unmount
   return () => {
     window.removeEventListener('plate:auth:token-changed', handleTokenChange)
+    themeObserver.disconnect()
   }
 })
 
