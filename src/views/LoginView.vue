@@ -23,8 +23,19 @@
           </p>
         </div>
 
+        <!-- Session expired message -->
+        <div v-if="sessionExpired" class="mb-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+          <div class="flex items-start gap-3">
+            <ExclamationTriangleIcon class="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p class="text-sm font-semibold text-amber-900 dark:text-amber-200">Session Expired</p>
+              <p class="text-sm text-amber-700 dark:text-amber-300 mt-1">Your session has expired. Please sign in again to continue.</p>
+            </div>
+          </div>
+        </div>
+
         <!-- Error message -->
-        <div v-if="error" class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+        <div v-else-if="error" class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
           <div class="flex items-start gap-3">
             <ExclamationTriangleIcon class="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div class="text-sm text-red-700 dark:text-red-300">
@@ -86,7 +97,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import {
@@ -100,6 +111,8 @@ const router = useRouter()
 const route = useRoute()
 const { login, error, isLoading } = useAuth()
 const config = window.__PLATE_CONFIG__ || {}
+
+const sessionExpired = computed(() => route.query.expired === 'true')
 
 async function handleLogin() {
   try {

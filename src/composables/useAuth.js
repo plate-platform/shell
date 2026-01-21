@@ -57,10 +57,20 @@ export function useAuth() {
         userProfile.value = null
       })
 
-      userManager.value.events.addAccessTokenExpired(() => {
-        console.log('Access token expired')
+      userManager.value.events.addAccessTokenExpired(async () => {
+        console.log('Access token expired - cleaning up and redirecting to login')
         isAuthenticated.value = false
         userProfile.value = null
+        
+        // Clean up expired token
+        await userManager.value.removeUser()
+        delete window.__PLATE_AUTH_TOKEN__
+        localStorage.removeItem('plate_auth_token')
+        
+        // Redirect to login with message
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login?expired=true'
+        }
       })
 
       userManager.value.events.addSilentRenewError((err) => {
@@ -73,6 +83,14 @@ export function useAuth() {
         isAuthenticated.value = true
         userProfile.value = user.profile
         broadcastToken(user.access_token)
+      } else if (user && user.expired) {
+        // Token expired, clean up immediately
+        console.log('Existing token is expired, cleaning up')
+        await userManager.value.removeUser()
+        isAuthenticated.value = false
+        userProfile.value = null
+        delete window.__PLATE_AUTH_TOKEN__
+        localStorage.removeItem('plate_auth_token')
       }
     } catch (err) {
       console.error('Auth initialization error:', err)

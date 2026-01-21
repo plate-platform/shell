@@ -9,7 +9,32 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/dashboard'
+      redirect: (to) => {
+        // Check if auth is enabled
+        const config = window.__PLATE_CONFIG__ || {}
+        const authEnabled = config.AUTH_ENABLED !== false
+        
+        if (!authEnabled) {
+          return '/dashboard'
+        }
+        
+        // Check if user is authenticated
+        const oidcStorageKey = Object.keys(localStorage).find(key => 
+          key.startsWith('oidc.user:') || key.startsWith('user:')
+        )
+        
+        if (oidcStorageKey) {
+          const userData = JSON.parse(localStorage.getItem(oidcStorageKey))
+          const isAuthenticated = userData && !userData.expired && userData.access_token
+          
+          if (isAuthenticated) {
+            return '/dashboard'
+          }
+        }
+        
+        // Not authenticated, redirect to login
+        return '/login'
+      }
     },
     {
       path: '/login',
@@ -97,12 +122,34 @@ router.beforeEach((to, from, next) => {
   )
   
   if (oidcStorageKey) {
-    const userData = JSON.parse(localStorage.getItem(oidcStorageKey))
-    const isAuthenticated = userData && !userData.expired && userData.access_token
-    
-    if (isAuthenticated) {
-      next()
-      return
+    try {
+      const userData = JSON.parse(localStorage.getItem(oidcStorageKey))
+      
+      // Check if token exists and is not expired
+      if (userData && userData.access_token) {
+        // Check expiration
+        const now = Math.floor(Date.now() / 1000)
+        const isExpired = userData.expires_at && userData.expires_at <= now
+        
+        if (!isExpired) {
+          next()
+          return
+        } else {
+          // Token expired, clean up and redirect to login
+          console.log('Token expired in router guard, cleaning up')
+          localStorage.removeItem(oidcStorageKey)
+          localStorage.removeItem('plate_auth_token')
+          next({
+            path: '/login',
+            query: { redirect: to.fullPath, expired: 'true' }
+          })
+          return
+        }
+      }
+    } catch (err) {
+      console.error('Error parsing user data:', err)
+      // Clean up corrupted data
+      localStorage.removeItem(oidcStorageKey)
     }
   }
 

@@ -1,5 +1,22 @@
 <template>
-  <div class="flex h-screen overflow-hidden">
+  <!-- Show loading state while checking auth -->
+  <div v-if="!isAuthenticated && isLoading" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div class="text-center">
+      <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl shadow-lg mb-4 animate-pulse">
+        <span class="text-white font-bold text-3xl">P</span>
+      </div>
+      <div class="flex items-center gap-3 justify-center">
+        <svg class="animate-spin h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span class="text-gray-700 dark:text-gray-300 font-medium">Authenticating...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main layout - only show when authenticated -->
+  <div v-else-if="isAuthenticated" class="flex h-screen overflow-hidden">
     <!-- Modernized Sidebar -->
     <aside 
       :class="[
@@ -139,28 +156,43 @@
 
         <!-- User Profile Footer -->
         <div class="p-4 border-t border-white/10 dark:border-gray-700/50 backdrop-blur-xl">
-          <div v-if="isAuthenticated" class="space-y-2">
+          <div v-if="isAuthenticated && userProfile" class="space-y-2">
             <div 
               v-if="!sidebarCollapsed"
-              class="px-4 py-3 rounded-xl bg-gradient-to-r from-primary-50/50 to-purple-50/50 dark:from-primary-900/20 dark:to-purple-900/20"
+              class="px-4 py-3 rounded-xl bg-gradient-to-r from-primary-50/50 to-purple-50/50 dark:from-primary-900/20 dark:to-purple-900/20 border border-primary-200/30 dark:border-primary-800/30"
             >
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg">
+              <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg ring-2 ring-white dark:ring-gray-800">
                   {{ userInitials }}
                 </div>
                 <div class="flex-1 min-w-0">
                   <p class="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                    {{ userProfile?.name || 'User' }}
+                    {{ userProfile?.name || userProfile?.preferred_username || 'User' }}
                   </p>
-                  <p class="text-xs text-gray-600 dark:text-gray-400 truncate">
-                    {{ userProfile?.email }}
+                  <p class="text-xs text-gray-600 dark:text-gray-400 truncate" :title="userProfile?.email">
+                    {{ userProfile?.email || 'user@example.com' }}
                   </p>
                 </div>
+              </div>
+              <div v-if="userProfile?.sub" class="text-xs text-gray-500 dark:text-gray-500 truncate px-1">
+                <span class="inline-flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                  </svg>
+                  <span class="opacity-70">ID:</span>
+                  <code class="text-[10px]">{{ userProfile.sub.substring(0, 8) }}...</code>
+                </span>
+              </div>
+            </div>
+            <!-- Collapsed view -->
+            <div v-else class="flex justify-center">
+              <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg ring-2 ring-white dark:ring-gray-800" :title="userProfile?.name || 'User'">
+                {{ userInitials }}
               </div>
             </div>
             <button
               @click="handleLogout"
-              class="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 transition-all duration-200 hover:shadow-lg"
+              class="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 transition-all duration-200 hover:shadow-lg hover:scale-[1.02] active:scale-95"
               :title="sidebarCollapsed ? 'Sign Out' : ''"
             >
               <ArrowRightOnRectangleIcon class="w-5 h-5" />
@@ -252,7 +284,7 @@ import {
 } from '@heroicons/vue/24/outline'
 
 const config = window.__PLATE_CONFIG__ || {}
-const { isAuthenticated, userProfile, logout } = useAuth()
+const { isAuthenticated, userProfile, logout, isLoading } = useAuth()
 const { isDark, toggle } = useDarkMode()
 
 const sidebarCollapsed = ref(false)
@@ -290,12 +322,21 @@ const services = [
 ]
 
 const userInitials = computed(() => {
-  if (!userProfile.value?.name) return 'U'
-  const names = userProfile.value.name.split(' ')
+  const name = userProfile.value?.name || userProfile.value?.preferred_username || userProfile.value?.email || 'User'
+  
+  if (!name) return 'U'
+  
+  const names = name.split(' ')
   if (names.length >= 2) {
-    return names[0][0] + names[names.length - 1][0]
+    return (names[0][0] + names[names.length - 1][0]).toUpperCase()
   }
-  return names[0][0]
+  
+  // Handle email addresses
+  if (name.includes('@')) {
+    return name[0].toUpperCase()
+  }
+  
+  return name.substring(0, 2).toUpperCase()
 })
 
 async function handleLogout() {
