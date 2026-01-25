@@ -141,48 +141,8 @@
             >{{ isDark ? 'Light Mode' : 'Dark Mode' }}</span>
           </button>
 
-          <!-- User Profile -->
-          <div v-if="userProfile" :class="['rounded-lg bg-slate-50 dark:bg-slate-700/30', sidebarCollapsed ? 'p-2' : 'p-3']">
-            <div :class="['flex items-center', sidebarCollapsed ? 'justify-center' : 'gap-3']">
-              <div 
-                class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-semibold flex-shrink-0"
-                :title="sidebarCollapsed ? userProfile?.name : ''"
-              >
-                {{ userInitials }}
-              </div>
-              <div 
-                :class="[
-                  'flex-1 min-w-0 transition-all duration-300',
-                  sidebarCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-auto opacity-100'
-                ]"
-              >
-                <p class="text-sm font-medium text-slate-900 dark:text-white truncate">
-                  {{ userProfile?.name || userProfile?.preferred_username || 'User' }}
-                </p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {{ userProfile?.email }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Logout -->
-          <button
-            @click="handleLogout"
-            :class="[
-              'w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10',
-              sidebarCollapsed ? 'justify-center' : ''
-            ]"
-            :title="sidebarCollapsed ? 'Sign Out' : ''"
-          >
-            <ArrowRightOnRectangleIcon class="w-5 h-5 flex-shrink-0" />
-            <span 
-              :class="[
-                'text-sm font-medium transition-all duration-300',
-                sidebarCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-auto opacity-100'
-              ]"
-            >Sign Out</span>
-          </button>
+          <!-- User Menu Component -->
+          <UserMenu v-if="userProfile" :sidebar-collapsed="sidebarCollapsed" />
         </div>
 
         <!-- Edge Handle - Appears on hover -->
@@ -273,6 +233,7 @@
 import { ref, computed } from 'vue'
 import { useAuth } from '@/composables/useAuth'
 import { useDarkMode } from '@/composables/useDarkMode'
+import UserMenu from '@/components/UserMenu.vue'
 import {
   HomeIcon,
   ServerIcon,
@@ -281,13 +242,12 @@ import {
   CubeIcon,
   SunIcon,
   MoonIcon,
-  ArrowRightOnRectangleIcon,
   BellIcon,
   MagnifyingGlassIcon
 } from '@heroicons/vue/24/outline'
 
 const config = window.__PLATE_CONFIG__ || {}
-const { isAuthenticated, userProfile, logout, isLoading } = useAuth()
+const { isAuthenticated, userProfile, isLoading } = useAuth()
 const { isDark, toggle } = useDarkMode()
 
 const sidebarCollapsed = ref(false)
@@ -318,31 +278,5 @@ const services = [
     icon: BeakerIcon,
   },
 ]
-
-const userInitials = computed(() => {
-  const name = userProfile.value?.name || userProfile.value?.preferred_username || userProfile.value?.email || 'User'
-  
-  if (!name) return 'U'
-  
-  const names = name.split(' ')
-  if (names.length >= 2) {
-    return (names[0][0] + names[names.length - 1][0]).toUpperCase()
-  }
-  
-  if (name.includes('@')) {
-    return name[0].toUpperCase()
-  }
-  
-  return name.substring(0, 2).toUpperCase()
-})
-
-async function handleLogout() {
-  try {
-    await logout()
-  } catch (err) {
-    console.error('Logout error:', err)
-    window.location.href = '/'
-  }
-}
 </script>
 

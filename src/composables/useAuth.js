@@ -49,6 +49,7 @@ export function useAuth() {
         isAuthenticated.value = true
         userProfile.value = loadedUser.profile
         broadcastToken(loadedUser.access_token)
+        broadcastPermissions(loadedUser.profile)
       })
 
       userManager.value.events.addUserUnloaded(() => {
@@ -83,6 +84,7 @@ export function useAuth() {
         isAuthenticated.value = true
         userProfile.value = user.profile
         broadcastToken(user.access_token)
+        broadcastPermissions(user.profile)
       } else if (user && user.expired) {
         // Token expired, clean up immediately
         console.log('Existing token is expired, cleaning up')
@@ -108,6 +110,52 @@ export function useAuth() {
     }))
     // Store in localStorage as fallback
     localStorage.setItem('plate_auth_token', token)
+  }
+
+  function broadcastPermissions(profile) {
+    // Extract groups from profile - Authentik sends them in 'groups' claim
+    const groups = profile?.groups || profile?.roles || []
+    const config = window.__PLATE_PERMISSIONS_CONFIG__ || { groupMappings: {}, roles: {} }
+    
+    console.log('[Auth] Profile received:', profile)
+    console.log('[Auth] Groups from profile:', groups)
+    console.log('[Auth] Available group mappings:', Object.keys(config.groupMappings || {}))
+    
+    // Map groups to roles
+    const roles = []
+    for (const group of groups) {
+      const role = config.groupMappings?.[group]
+      console.log(`[Auth] Mapping group "${group}" -> role "${role || 'NOT FOUND'}"`)
+      if (role && !roles.includes(role)) {
+        roles.push(role)
+      }
+    }
+    
+    // Map roles to permissions
+    const permSet = new Set()
+    for (const role of roles) {
+      const roleConfig = config.roles?.[role]
+      if (roleConfig?.permissions) {
+        for (const perm of roleConfig.permissions) {
+          permSet.add(perm)
+        }
+      }
+    }
+    const permissions = Array.from(permSet)
+    
+    // Store permissions globally for MFEs
+    window.__PLATE_USER_PERMISSIONS__ = {
+      groups,
+      roles,
+      permissions
+    }
+    
+    // Broadcast to MFEs
+    window.dispatchEvent(new CustomEvent('plate:permissions:changed', {
+      detail: { groups, roles, permissions }
+    }))
+    
+    console.log('[Auth] Permissions computed:', { groups, roles, permissions })
   }
 
   async function login(redirectPath = '/') {
@@ -175,6 +223,7 @@ export function useAuth() {
       userProfile.value = user.profile
       
       broadcastToken(user.access_token)
+      broadcastPermissions(user.profile)
       
       // Get the intended destination
       const redirectPath = sessionStorage.getItem('auth_redirect') || '/dashboard'

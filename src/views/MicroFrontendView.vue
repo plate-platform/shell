@@ -44,12 +44,13 @@ const error = ref(null)
 const mfeIframe = ref(null)
 const { isAuthenticated } = useAuth()
 
-// Send token and theme to iframe when it loads
+// Send token, permissions, and theme to iframe when it loads
 function onIframeLoad() {
   const token = window.__PLATE_AUTH_TOKEN__ || localStorage.getItem('plate_auth_token')
+  const permissions = window.__PLATE_USER_PERMISSIONS__
   const isDark = document.documentElement.classList.contains('dark')
   
-  console.log(`[MFE: ${props.mfeName}] Iframe loaded, sending token and theme via postMessage`)
+  console.log(`[MFE: ${props.mfeName}] Iframe loaded, sending token, permissions, and theme via postMessage`)
   
   if (mfeIframe.value?.contentWindow) {
     // Send token to iframe
@@ -61,6 +62,17 @@ function onIframeLoad() {
       console.log(`[MFE: ${props.mfeName}] Token sent to iframe`)
     } else {
       console.warn(`[MFE: ${props.mfeName}] No token available to send to iframe`)
+    }
+    
+    // Send permissions to iframe
+    if (permissions) {
+      mfeIframe.value.contentWindow.postMessage({
+        type: 'plate:permissions:changed',
+        permissions: permissions
+      }, mfeUrls[props.mfeName])
+      console.log(`[MFE: ${props.mfeName}] Permissions sent to iframe:`, permissions)
+    } else {
+      console.warn(`[MFE: ${props.mfeName}] No permissions available to send to iframe`)
     }
     
     // Send theme to iframe
@@ -95,6 +107,17 @@ onMounted(() => {
     }
   }
   
+  // Listen for permission changes in the shell and forward to iframe
+  const handlePermissionsChange = (event) => {
+    if (event.detail && mfeIframe.value?.contentWindow) {
+      console.log(`[MFE: ${props.mfeName}] Permissions changed, forwarding to iframe:`, event.detail)
+      mfeIframe.value.contentWindow.postMessage({
+        type: 'plate:permissions:changed',
+        permissions: event.detail
+      }, mfeUrls[props.mfeName])
+    }
+  }
+  
   // Listen for theme changes and forward to iframe
   const themeObserver = new MutationObserver(() => {
     const isDark = document.documentElement.classList.contains('dark')
@@ -113,10 +136,12 @@ onMounted(() => {
   })
   
   window.addEventListener('plate:auth:token-changed', handleTokenChange)
+  window.addEventListener('plate:permissions:changed', handlePermissionsChange)
   
   // Cleanup on unmount
   return () => {
     window.removeEventListener('plate:auth:token-changed', handleTokenChange)
+    window.removeEventListener('plate:permissions:changed', handlePermissionsChange)
     themeObserver.disconnect()
   }
 })
