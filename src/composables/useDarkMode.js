@@ -10,12 +10,21 @@ export function useDarkMode() {
     if (!isFeatureEnabled.value) return
 
     const stored = localStorage.getItem('plate_theme')
-    if (stored === 'dark' || (stored === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      isDark.value = true
-      document.documentElement.classList.add('dark')
-    } else {
+    // Default to dark theme if no preference is stored
+    if (stored === 'light') {
       isDark.value = false
       document.documentElement.classList.remove('dark')
+    } else if (stored === 'system') {
+      isDark.value = window.matchMedia('(prefers-color-scheme: dark)').matches
+      if (isDark.value) {
+        document.documentElement.classList.add('dark')
+      } else {
+        document.documentElement.classList.remove('dark')
+      }
+    } else {
+      // Default to dark (including when stored === 'dark' or no preference)
+      isDark.value = true
+      document.documentElement.classList.add('dark')
     }
   }
 

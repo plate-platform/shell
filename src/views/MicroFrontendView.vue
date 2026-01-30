@@ -130,6 +130,19 @@ onMounted(() => {
     }
   })
   
+  // Listen for route changes from MFE and update browser URL
+  const handleMfeRouteChange = (event) => {
+    if (event.data?.type === 'plate:mfe:route-change' && event.data?.mfe === props.mfeName) {
+      const newPath = event.data.path
+      console.log(`[Shell] MFE ${props.mfeName} route changed to:`, newPath)
+      
+      // Update shell router without triggering iframe reload
+      if (window.location.pathname !== newPath) {
+        window.history.pushState({}, '', newPath)
+      }
+    }
+  }
+  
   themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class']
@@ -137,11 +150,13 @@ onMounted(() => {
   
   window.addEventListener('plate:auth:token-changed', handleTokenChange)
   window.addEventListener('plate:permissions:changed', handlePermissionsChange)
+  window.addEventListener('message', handleMfeRouteChange)
   
   // Cleanup on unmount
   return () => {
     window.removeEventListener('plate:auth:token-changed', handleTokenChange)
     window.removeEventListener('plate:permissions:changed', handlePermissionsChange)
+    window.removeEventListener('message', handleMfeRouteChange)
     themeObserver.disconnect()
   }
 })
