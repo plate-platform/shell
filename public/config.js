@@ -26,7 +26,7 @@ window.__PLATE_CONFIG__ = {
   // API Endpoints
   INFRASTRUCTURE_API_URL: 'http://localhost:8081/api/v1',
   FLOWS_API_URL: 'http://localhost:8086/api/v1',
-  ASSURE_API_URL: 'http://localhost:8087/api/v1',
+  ASSURE_API_URL: 'http://localhost:8085/api/v1',
   WORKLOADS_API_URL: 'http://localhost:8088/api/v1',
   
   // Micro Frontend URLs
