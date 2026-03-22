@@ -274,7 +274,7 @@ const services = [
   },
   { 
     name: 'Assure', 
-    path: '/assure', 
+    path: '/assure/test-projects', 
     icon: BeakerIcon,
   },
 ]
