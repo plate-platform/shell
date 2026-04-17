@@ -17,7 +17,6 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import { useAuth } from '@/composables/useAuth'
 
 const { isLoading } = useAuth()

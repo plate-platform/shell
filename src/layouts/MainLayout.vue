@@ -16,7 +16,7 @@
   </div>
 
   <!-- Main layout - only show when authenticated -->
-  <div v-else-if="isAuthenticated" class="flex h-screen bg-slate-100 dark:bg-slate-900">
+  <div v-else-if="!isAuthEnabled || isAuthenticated" class="flex h-screen bg-slate-100 dark:bg-slate-900">
     <!-- Clean Sidebar -->
     <aside 
       :class="[
@@ -190,7 +190,7 @@
     <!-- Main Content -->
     <div class="flex-1 flex flex-col overflow-hidden">
       <!-- Clean Header -->
-      <header class="h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0">
+      <header v-if="showShellHeader" class="h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0">
         <div class="h-full px-6 flex items-center justify-between">
           <!-- Page Title -->
           <div class="flex items-center gap-2">
@@ -231,6 +231,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import { useDarkMode } from '@/composables/useDarkMode'
 import UserMenu from '@/components/UserMenu.vue'
@@ -240,6 +241,7 @@ import {
   RocketLaunchIcon,
   BeakerIcon,
   CubeIcon,
+  SparklesIcon,
   SunIcon,
   MoonIcon,
   BellIcon,
@@ -247,12 +249,21 @@ import {
 } from '@heroicons/vue/24/outline'
 
 const config = window.__PLATE_CONFIG__ || {}
-const { isAuthenticated, userProfile, isLoading } = useAuth()
+const { isAuthenticated, isAuthEnabled, userProfile, isLoading } = useAuth()
 const { isDark, toggle } = useDarkMode()
+const route = useRoute()
 
 const sidebarCollapsed = ref(false)
+const showShellHeader = computed(() => route.name !== 'ai-chat')
 
 const services = [
+  { 
+    name: 'AI Chat', 
+    path: '/ai-chat', 
+    icon: SparklesIcon,
+    badge: 'AI',
+    badgeClass: 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300'
+  },
   { 
     name: 'Origin', 
     path: '/origin', 

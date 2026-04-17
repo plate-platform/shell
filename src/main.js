@@ -17,6 +17,10 @@ const { init: initAuth } = useAuth()
 const { init: initDarkMode } = useDarkMode()
 
 initDarkMode()
-initAuth().then(() => {
-  app.mount('#app')
-})
+initAuth()
+  .catch((err) => {
+    console.error('Auth initialization failed:', err)
+  })
+  .finally(() => {
+    app.mount('#app')
+  })

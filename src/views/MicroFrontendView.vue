@@ -42,7 +42,7 @@ const props = defineProps({
 
 const error = ref(null)
 const mfeIframe = ref(null)
-const { isAuthenticated } = useAuth()
+const { isAuthenticated, isAuthEnabled } = useAuth()
 
 // Send token, permissions, and theme to iframe when it loads
 function onIframeLoad() {
@@ -58,28 +58,36 @@ function onIframeLoad() {
       mfeIframe.value.contentWindow.postMessage({
         type: 'plate:auth:token',
         token: token
-      }, mfeUrls[props.mfeName])
+      }, getMfeTargetOrigin(mfeUrls[props.mfeName]))
       console.log(`[MFE: ${props.mfeName}] Token sent to iframe`)
     } else {
-      console.warn(`[MFE: ${props.mfeName}] No token available to send to iframe`)
+      if (isAuthEnabled.value) {
+        console.warn(`[MFE: ${props.mfeName}] No token available to send to iframe`)
+      } else {
+        console.log(`[MFE: ${props.mfeName}] Auth disabled, token broadcast skipped`)
+      }
     }
-    
+
     // Send permissions to iframe
     if (permissions) {
       mfeIframe.value.contentWindow.postMessage({
         type: 'plate:permissions:changed',
         permissions: permissions
-      }, mfeUrls[props.mfeName])
+      }, getMfeTargetOrigin(mfeUrls[props.mfeName]))
       console.log(`[MFE: ${props.mfeName}] Permissions sent to iframe:`, permissions)
     } else {
-      console.warn(`[MFE: ${props.mfeName}] No permissions available to send to iframe`)
+      if (isAuthEnabled.value) {
+        console.warn(`[MFE: ${props.mfeName}] No permissions available to send to iframe`)
+      } else {
+        console.log(`[MFE: ${props.mfeName}] Auth disabled, permissions broadcast skipped`)
+      }
     }
-    
+
     // Send theme to iframe
     mfeIframe.value.contentWindow.postMessage({
       type: 'plate:theme:changed',
       theme: isDark ? 'dark' : 'light'
-    }, mfeUrls[props.mfeName])
+    }, getMfeTargetOrigin(mfeUrls[props.mfeName]))
     console.log(`[MFE: ${props.mfeName}] Theme sent to iframe:`, isDark ? 'dark' : 'light')
   }
 }
@@ -103,7 +111,7 @@ onMounted(() => {
       mfeIframe.value.contentWindow.postMessage({
         type: 'plate:auth:token',
         token: event.detail.token
-      }, mfeUrls[props.mfeName])
+      }, getMfeTargetOrigin(mfeUrls[props.mfeName]))
     }
   }
   
@@ -114,7 +122,7 @@ onMounted(() => {
       mfeIframe.value.contentWindow.postMessage({
         type: 'plate:permissions:changed',
         permissions: event.detail
-      }, mfeUrls[props.mfeName])
+      }, getMfeTargetOrigin(mfeUrls[props.mfeName]))
     }
   }
   
@@ -126,7 +134,7 @@ onMounted(() => {
       mfeIframe.value.contentWindow.postMessage({
         type: 'plate:theme:changed',
         theme: isDark ? 'dark' : 'light'
-      }, mfeUrls[props.mfeName])
+      }, getMfeTargetOrigin(mfeUrls[props.mfeName]))
     }
   })
   
@@ -161,12 +169,25 @@ onMounted(() => {
   }
 })
 
+const _cfg = window.__PLATE_CONFIG__ || {}
 const mfeUrls = {
-  origin: 'http://localhost:3001',
-  workloads: 'http://localhost:3002',
-  flows: 'http://localhost:3004',
-  assure: 'http://localhost:3003',
-  plateai: 'http://localhost:3005'
+  origin: _cfg.ORIGIN_MFE_URL || 'http://localhost:3001',
+  workloads: _cfg.WORKLOADS_MFE_URL || 'http://localhost:3002',
+  assure: _cfg.ASSURE_MFE_URL || 'http://localhost:3003',
+  flows: _cfg.FLOWS_MFE_URL || 'http://localhost:3004',
+  plateai: _cfg.PLATEAI_MFE_URL || 'http://localhost:3005',
+  chat: _cfg.CHAT_MFE_URL || 'http://localhost:3006'
+}
+
+// postMessage requires an absolute origin (or '*'), not a relative path.
+// If the URL is absolute, extract its origin; otherwise fall back to same origin.
+function getMfeTargetOrigin(url) {
+  if (!url) return window.location.origin
+  try {
+    return new URL(url).origin
+  } catch {
+    return window.location.origin
+  }
 }
 
 const mfeUrl = computed(() => {

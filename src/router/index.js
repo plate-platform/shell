@@ -59,6 +59,13 @@ const router = createRouter({
           meta: { title: 'Dashboard' }
         },
         {
+          path: 'ai-chat',
+          name: 'ai-chat',
+          component: () => import('@/views/MicroFrontendView.vue'),
+          props: { mfeName: 'chat' },
+          meta: { title: 'AI Chat' }
+        },
+        {
           path: 'origin/:pathMatch(.*)*',
           name: 'origin',
           component: () => import('@/views/MicroFrontendView.vue'),
@@ -92,7 +99,8 @@ const router = createRouter({
           component: () => import('@/views/MicroFrontendView.vue'),
           props: { mfeName: 'plateai' },
           meta: { title: 'Plate AI' }
-        }
+        },
+
       ]
     }
   ]
