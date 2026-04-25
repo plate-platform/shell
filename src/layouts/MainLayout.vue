@@ -25,27 +25,34 @@
       ]"
     >
       <div class="flex flex-col h-full">
-        <!-- Logo Header - Click to toggle -->
-        <div class="h-16 flex items-center px-4 border-b border-slate-100 dark:border-slate-700/50">
-          <button 
-            @click="sidebarCollapsed = !sidebarCollapsed"
-            class="flex items-center gap-3 min-w-0 group cursor-pointer"
-            :title="sidebarCollapsed ? 'Click to expand' : 'Click to collapse'"
+        <!-- Logo Header -->
+        <div class="h-16 flex items-center px-4 border-b border-slate-100 dark:border-slate-700/50 gap-2">
+          <!-- Logo -->
+          <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0">
+            <span class="text-white font-bold text-lg">P</span>
+          </div>
+          <!-- Brand text - slides out when collapsed -->
+          <div
+            :class="[
+              'transition-all duration-300 overflow-hidden whitespace-nowrap flex-1 min-w-0',
+              sidebarCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'
+            ]"
           >
-            <!-- Logo with hover effect -->
-            <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:bg-blue-700 group-hover:scale-105 group-active:scale-95">
-              <span class="text-white font-bold text-lg">P</span>
-            </div>
-            <!-- Brand text - slides out when collapsed -->
-            <div 
-              :class="[
-                'transition-all duration-300 overflow-hidden whitespace-nowrap',
-                sidebarCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'
-              ]"
+            <h1 class="text-base font-semibold text-slate-900 dark:text-white truncate">{{ config.APP_TITLE || 'Plate' }}</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-0.5">Platform Engineering</p>
+          </div>
+          <!-- Collapse / expand button — always visible -->
+          <button
+            @click="sidebarCollapsed = !sidebarCollapsed"
+            class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all duration-200"
+            :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+          >
+            <svg
+              :class="['w-4 h-4 transition-transform duration-300', sidebarCollapsed ? 'rotate-180' : '']"
+              fill="none" stroke="currentColor" viewBox="0 0 24 24"
             >
-              <h1 class="text-base font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{{ config.APP_TITLE || 'Plate' }}</h1>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-0.5">Platform Engineering</p>
-            </div>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7M18 19l-7-7 7-7" />
+            </svg>
           </button>
         </div>
 
@@ -190,45 +197,6 @@
           <UserMenu v-if="userProfile" :sidebar-collapsed="sidebarCollapsed" />
         </div>
 
-        <!-- Edge Handle - Appears on hover -->
-        <div 
-          @click="sidebarCollapsed = !sidebarCollapsed"
-          class="absolute -right-4 top-0 bottom-0 w-8 flex items-center justify-center cursor-pointer group"
-        >
-          <!-- Invisible hit area -->
-          <div class="absolute inset-0"></div>
-          <!-- Visible handle - only shows on hover -->
-          <div 
-            :class="[
-              'w-1.5 h-12 rounded-full transition-all duration-300',
-              'bg-slate-200 dark:bg-slate-600',
-              'opacity-0 group-hover:opacity-100',
-              'group-hover:bg-blue-500 group-hover:h-16',
-              'group-active:bg-blue-600 group-active:h-14'
-            ]"
-          ></div>
-          <!-- Direction indicator on hover -->
-          <div 
-            :class="[
-              'absolute flex items-center justify-center w-6 h-6 rounded-full',
-              'bg-blue-500 text-white shadow-lg',
-              'opacity-0 group-hover:opacity-100 transition-all duration-200',
-              'transform group-hover:scale-100 scale-75'
-            ]"
-          >
-            <svg 
-              :class="[
-                'w-3.5 h-3.5 transition-transform duration-300',
-                sidebarCollapsed ? 'rotate-180' : ''
-              ]" 
-              fill="none" 
-              stroke="currentColor" 
-              viewBox="0 0 24 24"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
-            </svg>
-          </div>
-        </div>
       </div>
     </aside>
 
