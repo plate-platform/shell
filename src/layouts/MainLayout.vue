@@ -197,11 +197,25 @@
           <UserMenu v-if="userProfile" :sidebar-collapsed="sidebarCollapsed" />
         </div>
 
+        <!-- Sidebar edge handle — appears on hover -->
+        <div
+          @click="sidebarCollapsed = !sidebarCollapsed"
+          class="absolute -right-4 top-0 bottom-0 w-8 flex items-center justify-center cursor-pointer group z-30"
+        >
+          <div class="absolute inset-0"></div>
+          <div class="w-1.5 h-12 rounded-full bg-slate-200 dark:bg-slate-600 opacity-0 group-hover:opacity-100 group-hover:bg-blue-500 group-hover:h-16 group-active:bg-blue-600 group-active:h-14 transition-all duration-300"></div>
+          <div class="absolute flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white shadow-lg opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all duration-200">
+            <svg :class="['w-3.5 h-3.5 transition-transform duration-300', sidebarCollapsed ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+            </svg>
+          </div>
+        </div>
+
       </div>
     </aside>
 
     <!-- Main Content + optional side panel -->
-    <div class="flex-1 flex overflow-hidden">
+    <div class="flex-1 flex relative">
       <!-- Page area -->
       <div class="flex-1 flex flex-col overflow-hidden">
         <!-- Clean Header -->
@@ -240,6 +254,23 @@
         <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900">
           <router-view />
         </main>
+      </div>
+
+      <!-- Panel edge handle — straddles the boundary, moves with the panel -->
+      <div
+        @click="chatPanelOpen = !chatPanelOpen"
+        :class="[
+          'absolute top-0 bottom-0 w-8 flex items-center justify-center cursor-pointer group z-30 transition-all duration-300 ease-out',
+          chatPanelOpen ? 'right-[384px]' : '-right-4'
+        ]"
+      >
+        <div class="absolute inset-0"></div>
+        <div class="w-1.5 h-12 rounded-full bg-slate-200 dark:bg-slate-600 opacity-0 group-hover:opacity-100 group-hover:bg-blue-500 group-hover:h-16 group-active:bg-blue-600 group-active:h-14 transition-all duration-300"></div>
+        <div class="absolute flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white shadow-lg opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all duration-200">
+          <svg :class="['w-3.5 h-3.5 transition-transform duration-300', chatPanelOpen ? '' : 'rotate-180']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+          </svg>
+        </div>
       </div>
 
       <!-- Plate Assistant side panel — slides in from the right -->
