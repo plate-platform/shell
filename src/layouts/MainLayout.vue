@@ -74,43 +74,48 @@
           </div>
 
           <!-- Plate Assistant — full-page nav + side-panel toggle -->
-          <div class="mb-4">
+          <div
+            class="mb-4 flex items-center rounded-lg relative transition-all duration-200"
+            :class="$route.path === '/ai-chat'
+              ? 'bg-violet-50 dark:bg-violet-500/10'
+              : 'hover:bg-slate-50 dark:hover:bg-slate-700/50'"
+          >
+            <!-- Active indicator bar -->
+            <span
+              v-if="$route.path === '/ai-chat'"
+              class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-violet-500 rounded-r-full"
+            ></span>
+            <!-- Full-page nav link -->
             <router-link
               to="/ai-chat"
-              :class="[
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative',
-                $route.path === '/ai-chat'
-                  ? 'bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white'
-              ]"
+              class="flex items-center gap-3 px-3 py-2.5 flex-1 min-w-0"
+              :class="$route.path === '/ai-chat'
+                ? 'text-violet-600 dark:text-violet-400'
+                : 'text-slate-600 dark:text-slate-400'"
               :title="sidebarCollapsed ? 'Plate Assistant' : ''"
             >
-              <span
-                v-if="$route.path === '/ai-chat'"
-                class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-violet-500 rounded-r-full"
-              ></span>
               <SparklesIcon class="w-5 h-5 flex-shrink-0" />
               <span
                 :class="[
-                  'text-sm font-medium flex-1 transition-all duration-300',
+                  'text-sm font-medium transition-all duration-300 truncate',
                   sidebarCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-auto opacity-100'
                 ]"
               >Plate Assistant</span>
-              <!-- Panel toggle — click.stop so it doesn't trigger the router-link -->
-              <button
-                v-if="!sidebarCollapsed"
-                @click.stop="chatPanelOpen = !chatPanelOpen"
-                :class="[
-                  'p-1 rounded transition-all duration-200 flex-shrink-0',
-                  chatPanelOpen
-                    ? 'text-violet-600 dark:text-violet-400 bg-violet-100 dark:bg-violet-500/20'
-                    : 'text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-500/10'
-                ]"
-                :title="chatPanelOpen ? 'Close panel' : 'Open panel'"
-              >
-                <ViewColumnsIcon class="w-4 h-4" />
-              </button>
             </router-link>
+            <!-- Panel toggle button — sibling to router-link, not nested inside it -->
+            <button
+              v-if="!sidebarCollapsed"
+              @click="chatPanelOpen = !chatPanelOpen"
+              :class="[
+                'p-1.5 mr-2 rounded transition-all duration-200 flex-shrink-0',
+                chatPanelOpen
+                  ? 'text-violet-600 dark:text-violet-400 bg-violet-100 dark:bg-violet-500/20'
+                  : 'text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-violet-100 dark:hover:bg-violet-500/10'
+              ]"
+              :title="chatPanelOpen ? 'Close panel' : 'Open panel'"
+            >
+              <ViewColumnsIcon class="w-4 h-4" />
+            </button>
           </div>
 
           <!-- Services -->
