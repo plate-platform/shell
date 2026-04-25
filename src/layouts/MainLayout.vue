@@ -104,7 +104,7 @@
                   'p-1 rounded transition-all duration-200 flex-shrink-0',
                   chatPanelOpen
                     ? 'text-violet-600 dark:text-violet-400 bg-violet-100 dark:bg-violet-500/20'
-                    : 'text-slate-400 opacity-0 group-hover:opacity-100 hover:text-slate-600 dark:hover:text-slate-200'
+                    : 'text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-500/10'
                 ]"
                 :title="chatPanelOpen ? 'Close panel' : 'Open panel'"
               >
