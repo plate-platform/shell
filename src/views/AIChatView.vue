@@ -1,9 +1,6 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
 
-const props = defineProps({
-  panelMode: { type: Boolean, default: false },
-})
 import { Chat } from '@ai-sdk/vue'
 import {
   SparklesIcon,
@@ -98,13 +95,13 @@ const messageText = (msg) => {
 <template>
   <div class="flex flex-col h-full bg-slate-50 dark:bg-slate-950">
 
-    <!-- Header — hidden when embedded in the side panel (panel has its own header) -->
-    <div v-if="!props.panelMode" class="flex items-center gap-3 px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex-shrink-0">
+    <!-- Header -->
+    <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex-shrink-0">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-sm">
         <SparklesIcon class="w-5 h-5 text-white" />
       </div>
       <div>
-        <h1 class="text-base font-semibold text-slate-900 dark:text-white">Platform AI</h1>
+        <h1 class="text-base font-semibold text-slate-900 dark:text-white">Plate Assistant</h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Powered by Claude · Workloads · Origin · Assure</p>
       </div>
       <div class="ml-auto flex items-center gap-2">
