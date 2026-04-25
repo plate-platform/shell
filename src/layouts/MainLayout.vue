@@ -73,7 +73,7 @@
             </router-link>
           </div>
 
-          <!-- Plate Assistant — full-page navigation -->
+          <!-- Plate Assistant — full-page nav + side-panel toggle -->
           <div class="mb-4">
             <router-link
               to="/ai-chat"
@@ -96,10 +96,20 @@
                   sidebarCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-auto opacity-100'
                 ]"
               >Plate Assistant</span>
-              <span
+              <!-- Panel toggle — click.stop so it doesn't trigger the router-link -->
+              <button
                 v-if="!sidebarCollapsed"
-                class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300"
-              >AI</span>
+                @click.stop="chatPanelOpen = !chatPanelOpen"
+                :class="[
+                  'p-1 rounded transition-all duration-200 flex-shrink-0',
+                  chatPanelOpen
+                    ? 'text-violet-600 dark:text-violet-400 bg-violet-100 dark:bg-violet-500/20'
+                    : 'text-slate-400 opacity-0 group-hover:opacity-100 hover:text-slate-600 dark:hover:text-slate-200'
+                ]"
+                :title="chatPanelOpen ? 'Close panel' : 'Open panel'"
+              >
+                <ViewColumnsIcon class="w-4 h-4" />
+              </button>
             </router-link>
           </div>
 
@@ -217,44 +227,76 @@
       </div>
     </aside>
 
-    <!-- Main Content -->
-    <div class="flex-1 flex flex-col overflow-hidden">
-      <!-- Clean Header -->
-      <header v-if="showShellHeader" class="h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0">
-        <div class="h-full px-6 flex items-center justify-between">
-          <!-- Page Title -->
-          <div class="flex items-center gap-2">
-            <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
-              {{ $route.meta.title || 'Dashboard' }}
-            </h2>
-            <span v-if="$route.meta.subtitle" class="text-sm text-slate-500 dark:text-slate-400">
-              / {{ $route.meta.subtitle }}
-            </span>
-          </div>
+    <!-- Main Content + optional side panel -->
+    <div class="flex-1 flex overflow-hidden">
+      <!-- Page area -->
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Clean Header -->
+        <header v-if="showShellHeader" class="h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0">
+          <div class="h-full px-6 flex items-center justify-between">
+            <!-- Page Title -->
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
+                {{ $route.meta.title || 'Dashboard' }}
+              </h2>
+              <span v-if="$route.meta.subtitle" class="text-sm text-slate-500 dark:text-slate-400">
+                / {{ $route.meta.subtitle }}
+              </span>
+            </div>
 
-          <!-- Header Actions -->
-          <div class="flex items-center gap-2">
+            <!-- Header Actions -->
+            <div class="flex items-center gap-2">
+              <button
+                class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors relative"
+                title="Notifications"
+              >
+                <BellIcon class="w-5 h-5" />
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
+              </button>
+              <button
+                class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                title="Search"
+              >
+                <MagnifyingGlassIcon class="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900">
+          <router-view />
+        </main>
+      </div>
+
+      <!-- Plate Assistant side panel — slides in from the right -->
+      <div
+        :style="{ width: chatPanelOpen ? '400px' : '0' }"
+        class="flex-shrink-0 overflow-hidden transition-all duration-300 ease-out"
+      >
+        <div class="w-[400px] h-full flex flex-col bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700">
+          <!-- Panel header -->
+          <div class="h-14 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-700 flex-shrink-0">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-violet-600 flex items-center justify-center flex-shrink-0">
+                <SparklesIcon class="w-4 h-4 text-white" />
+              </div>
+              <span class="text-sm font-semibold text-slate-900 dark:text-white">Plate Assistant</span>
+            </div>
             <button
-              class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors relative"
-              title="Notifications"
+              @click="chatPanelOpen = false"
+              class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors"
+              title="Close panel"
             >
-              <BellIcon class="w-5 h-5" />
-              <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
+              <XMarkIcon class="w-4 h-4" />
             </button>
-            <button
-              class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
-              title="Search"
-            >
-              <MagnifyingGlassIcon class="w-5 h-5" />
-            </button>
+          </div>
+          <!-- Chat content -->
+          <div class="flex-1 overflow-hidden">
+            <AIChatView v-if="chatPanelOpen" panel-mode />
           </div>
         </div>
-      </header>
-
-      <!-- Content Area -->
-      <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900">
-        <router-view />
-      </main>
+      </div>
     </div>
   </div>
 </template>
@@ -265,6 +307,7 @@ import { useRoute } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import { useDarkMode } from '@/composables/useDarkMode'
 import UserMenu from '@/components/UserMenu.vue'
+import AIChatView from '@/views/AIChatView.vue'
 import {
   HomeIcon,
   ServerIcon,
@@ -276,6 +319,8 @@ import {
   MoonIcon,
   BellIcon,
   MagnifyingGlassIcon,
+  ViewColumnsIcon,
+  XMarkIcon,
 } from '@heroicons/vue/24/outline'
 
 const config = window.__PLATE_CONFIG__ || {}
@@ -284,6 +329,7 @@ const { isDark, toggle } = useDarkMode()
 const route = useRoute()
 
 const sidebarCollapsed = ref(false)
+const chatPanelOpen = ref(false)
 const showShellHeader = computed(() => route.name !== 'ai-chat')
 
 const services = [
