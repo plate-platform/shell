@@ -16,9 +16,9 @@
   </div>
 
   <!-- Main layout - only show when authenticated -->
-  <div v-else-if="!isAuthEnabled || isAuthenticated" class="flex h-screen bg-slate-100 dark:bg-slate-900">
+  <div v-else-if="!isAuthEnabled || isAuthenticated" class="flex h-screen bg-slate-100 dark:bg-slate-900 overflow-hidden">
     <!-- Clean Sidebar -->
-    <aside 
+    <aside
       :class="[
         'flex-shrink-0 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 relative z-20 transition-all duration-300 ease-out',
         sidebarCollapsed ? 'w-[72px]' : 'w-64'
@@ -73,9 +73,44 @@
             </router-link>
           </div>
 
+          <!-- AI Chat panel toggle — clicking opens the side panel like VS Code's Claude Code -->
+          <div class="mb-4">
+            <button
+              @click="chatPanelOpen = !chatPanelOpen"
+              :class="[
+                'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative',
+                chatPanelOpen
+                  ? 'bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white'
+              ]"
+              :title="sidebarCollapsed ? 'AI Chat' : ''"
+            >
+              <span
+                v-if="chatPanelOpen"
+                class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-violet-500 rounded-r-full"
+              ></span>
+              <SparklesIcon class="w-5 h-5 flex-shrink-0" />
+              <span
+                :class="[
+                  'text-sm font-medium flex-1 transition-all duration-300',
+                  sidebarCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-auto opacity-100'
+                ]"
+              >AI Chat</span>
+              <span
+                v-if="!sidebarCollapsed"
+                :class="[
+                  'text-[10px] font-semibold px-1.5 py-0.5 rounded transition-colors',
+                  chatPanelOpen
+                    ? 'bg-violet-200 text-violet-700 dark:bg-violet-500/40 dark:text-violet-200'
+                    : 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300'
+                ]"
+              >AI</span>
+            </button>
+          </div>
+
           <!-- Services -->
           <div>
-            <p 
+            <p
               :class="[
                 'text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 transition-all duration-300',
                 sidebarCollapsed ? 'text-center' : 'px-3'
@@ -96,19 +131,19 @@
                   :title="sidebarCollapsed ? service.name : ''"
                 >
                   <!-- Active indicator bar -->
-                  <span 
+                  <span
                     v-if="$route.path.startsWith(service.path)"
                     class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-blue-600 rounded-r-full"
                   ></span>
                   <component :is="service.icon" class="w-5 h-5 flex-shrink-0" />
-                  <span 
+                  <span
                     :class="[
                       'text-sm font-medium flex-1 transition-all duration-300',
                       sidebarCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-auto opacity-100'
                     ]"
                   >{{ service.name }}</span>
-                  <span 
-                    v-if="!sidebarCollapsed && service.badge" 
+                  <span
+                    v-if="!sidebarCollapsed && service.badge"
                     :class="[
                       'text-[10px] font-semibold px-1.5 py-0.5 rounded',
                       service.badgeClass
@@ -187,44 +222,76 @@
       </div>
     </aside>
 
-    <!-- Main Content -->
-    <div class="flex-1 flex flex-col overflow-hidden">
-      <!-- Clean Header -->
-      <header v-if="showShellHeader" class="h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0">
-        <div class="h-full px-6 flex items-center justify-between">
-          <!-- Page Title -->
-          <div class="flex items-center gap-2">
-            <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
-              {{ $route.meta.title || 'Dashboard' }}
-            </h2>
-            <span v-if="$route.meta.subtitle" class="text-sm text-slate-500 dark:text-slate-400">
-              / {{ $route.meta.subtitle }}
-            </span>
-          </div>
+    <!-- Main Content + Chat Panel -->
+    <div class="flex-1 flex overflow-hidden">
+      <!-- Page area -->
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Clean Header -->
+        <header v-if="showShellHeader" class="h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0">
+          <div class="h-full px-6 flex items-center justify-between">
+            <!-- Page Title -->
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
+                {{ $route.meta.title || 'Dashboard' }}
+              </h2>
+              <span v-if="$route.meta.subtitle" class="text-sm text-slate-500 dark:text-slate-400">
+                / {{ $route.meta.subtitle }}
+              </span>
+            </div>
 
-          <!-- Header Actions -->
-          <div class="flex items-center gap-2">
+            <!-- Header Actions -->
+            <div class="flex items-center gap-2">
+              <button
+                class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors relative"
+                title="Notifications"
+              >
+                <BellIcon class="w-5 h-5" />
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
+              </button>
+              <button
+                class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                title="Search"
+              >
+                <MagnifyingGlassIcon class="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900">
+          <router-view />
+        </main>
+      </div>
+
+      <!-- Right AI Chat panel — slides in like VS Code's Claude Code panel -->
+      <div
+        :style="{ width: chatPanelOpen ? '400px' : '0' }"
+        class="flex-shrink-0 overflow-hidden transition-all duration-300 ease-out"
+      >
+        <div class="w-[400px] h-full flex flex-col bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700">
+          <!-- Panel header -->
+          <div class="h-14 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-700 flex-shrink-0">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-violet-600 flex items-center justify-center flex-shrink-0">
+                <SparklesIcon class="w-4 h-4 text-white" />
+              </div>
+              <span class="text-sm font-semibold text-slate-900 dark:text-white">Plate AI</span>
+            </div>
             <button
-              class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors relative"
-              title="Notifications"
+              @click="chatPanelOpen = false"
+              class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors"
+              title="Close panel"
             >
-              <BellIcon class="w-5 h-5" />
-              <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
+              <XMarkIcon class="w-4 h-4" />
             </button>
-            <button
-              class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
-              title="Search"
-            >
-              <MagnifyingGlassIcon class="w-5 h-5" />
-            </button>
+          </div>
+          <!-- Chat view — panel-mode hides the view's own header since the panel provides one -->
+          <div class="flex-1 overflow-hidden">
+            <AIChatView v-if="chatPanelOpen" panel-mode />
           </div>
         </div>
-      </header>
-
-      <!-- Content Area -->
-      <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900">
-        <router-view />
-      </main>
+      </div>
     </div>
   </div>
 </template>
@@ -235,6 +302,7 @@ import { useRoute } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import { useDarkMode } from '@/composables/useDarkMode'
 import UserMenu from '@/components/UserMenu.vue'
+import AIChatView from '@/views/AIChatView.vue'
 import {
   HomeIcon,
   ServerIcon,
@@ -245,7 +313,8 @@ import {
   SunIcon,
   MoonIcon,
   BellIcon,
-  MagnifyingGlassIcon
+  MagnifyingGlassIcon,
+  XMarkIcon,
 } from '@heroicons/vue/24/outline'
 
 const config = window.__PLATE_CONFIG__ || {}
@@ -254,38 +323,32 @@ const { isDark, toggle } = useDarkMode()
 const route = useRoute()
 
 const sidebarCollapsed = ref(false)
+const chatPanelOpen = ref(false)
 const showShellHeader = computed(() => route.name !== 'ai-chat')
 
 const services = [
-  { 
-    name: 'AI Chat', 
-    path: '/ai-chat', 
-    icon: SparklesIcon,
-    badge: 'AI',
-    badgeClass: 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300'
-  },
-  { 
-    name: 'Origin', 
-    path: '/origin', 
+  {
+    name: 'Origin',
+    path: '/origin',
     icon: ServerIcon,
     badge: 'NEW',
     badgeClass: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
   },
-  { 
-    name: 'Workloads', 
-    path: '/workloads', 
+  {
+    name: 'Workloads',
+    path: '/workloads',
     icon: CubeIcon,
   },
-  { 
-    name: 'Flows', 
-    path: '/flows', 
+  {
+    name: 'Flows',
+    path: '/flows',
     icon: RocketLaunchIcon,
     badge: '3',
     badgeClass: 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300'
   },
-  { 
-    name: 'Assure', 
-    path: '/assure/test-projects', 
+  {
+    name: 'Assure',
+    path: '/assure/test-projects',
     icon: BeakerIcon,
   },
 ]
