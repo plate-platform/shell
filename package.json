@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "_sync_note": "When bumping @ai-sdk/vue, also update ai in apis/ai-chat-api to the version it pins internally",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -10,7 +11,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "_sync_note": "When bumping @ai-sdk/vue, also update ai in apis/ai-chat-api to the version it pins internally",
     "@ai-sdk/vue": "3.0.168",
     "@heroicons/vue": "^2.2.0",
     "@originjs/vite-plugin-federation": "^1.4.1",
