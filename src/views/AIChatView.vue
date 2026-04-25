@@ -293,9 +293,9 @@ const messageText = (msg) => {
       </div>
 
       <!-- Error -->
-      <div v-if="chat.error" class="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-sm text-red-700 dark:text-red-300">
-        <ExclamationCircleIcon class="w-4 h-4 flex-shrink-0" />
-        {{ chat.error.message }}
+      <div v-if="chat.error" class="flex items-start gap-2 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-sm text-red-700 dark:text-red-300">
+        <ExclamationCircleIcon class="w-4 h-4 flex-shrink-0 mt-0.5" />
+        <span>{{ chat.error.message || chat.error.toString() || 'Something went wrong. Check that the AI Chat API is running.' }}</span>
       </div>
 
     </div>
