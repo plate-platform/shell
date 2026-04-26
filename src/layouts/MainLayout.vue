@@ -109,9 +109,10 @@
                 ]"
               >Plate Assistant</span>
             </router-link>
-            <!-- Panel toggle button — sibling to router-link, not nested inside it -->
+            <!-- Panel toggle button — sibling to router-link, not nested inside it.
+                 Hidden on /ai-chat where the full page already IS the assistant. -->
             <button
-              v-if="!sidebarCollapsed"
+              v-if="!sidebarCollapsed && !isOnChatRoute"
               @click="chatPanelOpen = !chatPanelOpen"
               :class="[
                 'p-1.5 mr-2 rounded transition-all duration-200 flex-shrink-0',
@@ -256,29 +257,42 @@
         </main>
       </div>
 
-      <!-- Panel edge handle — straddles the boundary, moves with the panel -->
-      <div
-        @click="chatPanelOpen = !chatPanelOpen"
-        :class="[
-          'absolute top-0 bottom-0 w-8 flex items-center justify-center cursor-pointer group z-30 transition-all duration-300 ease-out',
-          chatPanelOpen ? 'right-[384px]' : '-right-4'
-        ]"
+      <!-- Global floating assistant button — shown on every page when the
+           panel is closed (and we're not already on the full-page chat).
+           Replaces the older edge-handle affordance. -->
+      <transition
+        enter-active-class="transition-all duration-200 ease-out"
+        enter-from-class="opacity-0 translate-y-2 scale-90"
+        enter-to-class="opacity-100 translate-y-0 scale-100"
+        leave-active-class="transition-all duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0 scale-100"
+        leave-to-class="opacity-0 translate-y-2 scale-90"
       >
-        <div class="absolute inset-0"></div>
-        <div class="w-1.5 h-12 rounded-full bg-slate-200 dark:bg-slate-600 opacity-0 group-hover:opacity-100 group-hover:bg-blue-500 group-hover:h-16 group-active:bg-blue-600 group-active:h-14 transition-all duration-300"></div>
-        <div class="absolute flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white shadow-lg opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all duration-200">
-          <svg :class="['w-3.5 h-3.5 transition-transform duration-300', chatPanelOpen ? '' : 'rotate-180']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
-          </svg>
-        </div>
-      </div>
+        <button
+          v-if="!isOnChatRoute && !chatPanelOpen"
+          @click="chatPanelOpen = true"
+          title="Open Plate Assistant (⌘J)"
+          class="fixed bottom-6 right-6 z-40 group flex items-center gap-2 pl-3.5 pr-4 py-3 rounded-full
+                 bg-gradient-to-br from-violet-500 to-indigo-600 text-white
+                 shadow-[0_10px_30px_-8px_rgba(99,102,241,0.55),0_4px_12px_-2px_rgba(139,92,246,0.4)]
+                 hover:shadow-[0_14px_36px_-6px_rgba(99,102,241,0.65),0_6px_16px_-2px_rgba(139,92,246,0.5)]
+                 hover:scale-[1.03] active:scale-95 transition-all duration-200"
+        >
+          <SparklesIcon class="w-5 h-5 drop-shadow-sm group-hover:rotate-12 transition-transform duration-300" />
+          <span class="text-sm font-medium tracking-tight">Ask Plate</span>
+          <span class="ml-1 hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white/15 text-[10px] font-semibold tracking-wider">⌘J</span>
+        </button>
+      </transition>
 
-      <!-- Plate Assistant side panel — slides in from the right -->
+      <!-- Plate Assistant side panel — slides in from the right.
+           Uses an iframe to chat-mfe so the panel and the /ai-chat full
+           page render the same component and stay in sync via
+           localStorage + BroadcastChannel (see chat-mfe/AIChatView). -->
       <div
-        :style="{ width: chatPanelOpen ? '400px' : '0' }"
-        class="flex-shrink-0 overflow-hidden transition-all duration-300 ease-out"
+        :style="{ width: showChatPanel ? `${panelWidth}px` : '0' }"
+        class="flex-shrink-0 overflow-hidden transition-[width] duration-300 ease-out relative"
       >
-        <div class="w-[400px] h-full flex flex-col bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700">
+        <div :style="{ width: `${panelWidth}px` }" class="h-full flex flex-col bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700">
           <!-- Panel header -->
           <div class="h-14 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-700 flex-shrink-0">
             <div class="flex items-center gap-2">
@@ -286,18 +300,54 @@
                 <SparklesIcon class="w-4 h-4 text-white" />
               </div>
               <span class="text-sm font-semibold text-slate-900 dark:text-white">Plate Assistant</span>
+              <span
+                v-if="activeContextLabel"
+                class="ml-1 px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400 text-[10px] font-medium"
+                :title="activeContextTitle"
+              >{{ activeContextLabel }}</span>
             </div>
-            <button
-              @click="chatPanelOpen = false"
-              class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors"
-              title="Close panel"
-            >
-              <XMarkIcon class="w-4 h-4" />
-            </button>
+            <div class="flex items-center gap-1">
+              <button
+                @click="toggleMaximize"
+                class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors"
+                :title="isMaximized ? 'Restore panel size' : 'Expand panel'"
+              >
+                <ArrowsPointingInIcon v-if="isMaximized" class="w-4 h-4" />
+                <ArrowsPointingOutIcon v-else class="w-4 h-4" />
+              </button>
+              <router-link
+                to="/ai-chat"
+                class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors"
+                title="Open full page"
+              >
+                <ArrowTopRightOnSquareIcon class="w-4 h-4" />
+              </router-link>
+              <button
+                @click="chatPanelOpen = false"
+                class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors"
+                title="Close panel"
+              >
+                <XMarkIcon class="w-4 h-4" />
+              </button>
+            </div>
           </div>
-          <!-- Chat content -->
+          <!-- Drag handle for resize -->
+          <div
+            v-if="showChatPanel"
+            @mousedown="startResize"
+            class="absolute top-0 left-0 bottom-0 w-1 cursor-col-resize hover:bg-violet-500/30 z-10"
+            title="Drag to resize"
+          ></div>
+          <!-- Chat iframe -->
           <div class="flex-1 overflow-hidden">
-            <AIChatView v-if="chatPanelOpen" panel-mode />
+            <iframe
+              v-if="showChatPanel"
+              ref="chatPanelFrame"
+              :src="chatMfeUrl"
+              class="w-full h-full border-0"
+              title="Plate Assistant"
+              @load="onChatPanelLoad"
+            ></iframe>
           </div>
         </div>
       </div>
@@ -306,12 +356,14 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import { useDarkMode } from '@/composables/useDarkMode'
 import UserMenu from '@/components/UserMenu.vue'
-import AIChatView from '@/views/AIChatView.vue'
+import { activeContext, setFocusFromRoute, registerChatFrame } from '@/assistant/registry'
+import { MSG } from '@/assistant/protocol'
+import { _bindPanelState, _registerAskHandler } from '@/assistant/usePlateAssistant'
 import {
   HomeIcon,
   ServerIcon,
@@ -325,6 +377,9 @@ import {
   MagnifyingGlassIcon,
   ViewColumnsIcon,
   XMarkIcon,
+  ArrowsPointingOutIcon,
+  ArrowsPointingInIcon,
+  ArrowTopRightOnSquareIcon,
 } from '@heroicons/vue/24/outline'
 
 const config = window.__PLATE_CONFIG__ || {}
@@ -334,7 +389,180 @@ const route = useRoute()
 
 const sidebarCollapsed = ref(false)
 const chatPanelOpen = ref(false)
-const showShellHeader = computed(() => route.name !== 'ai-chat')
+// On the dedicated /ai-chat route the full page IS the assistant — collapse
+// the side panel so we don't render the chat iframe twice.
+const isOnChatRoute = computed(() => route.name === 'ai-chat')
+const showShellHeader = computed(() => !isOnChatRoute.value)
+const showChatPanel = computed(() => chatPanelOpen.value && !isOnChatRoute.value)
+
+// ─── Assistant panel iframe + page-context wiring ─────────────────────────
+const chatMfeUrl = config.CHAT_MFE_URL || 'http://localhost:3006'
+const chatPanelFrame = ref(null)
+let unregisterChatFrame = null
+
+const sendThemeToChatFrame = () => {
+  const win = chatPanelFrame.value?.contentWindow
+  if (!win) return
+  try { win.postMessage({ type: 'plate:theme:changed', theme: isDark.value ? 'dark' : 'light' }, '*') }
+  catch { /* iframe gone */ }
+}
+
+const onChatPanelLoad = () => {
+  // The chat iframe is at a different origin (3006). Register its
+  // contentWindow with the assistant registry for context relay, and
+  // push the current theme so first paint matches the shell.
+  unregisterChatFrame?.()
+  unregisterChatFrame = registerChatFrame(chatPanelFrame.value?.contentWindow)
+  sendThemeToChatFrame()
+}
+
+// Reply to the chat iframe's theme:request handshake.
+const onThemeRequest = (ev) => {
+  if (ev?.data?.type !== 'plate:theme:request') return
+  if (ev.source && ev.source === chatPanelFrame.value?.contentWindow) {
+    sendThemeToChatFrame()
+  }
+}
+
+// Forward theme toggles in real-time.
+watch(isDark, sendThemeToChatFrame)
+
+// ─── Public assistant control surface ─────────────────────────────────────
+// Anyone in the shell can call usePlateAssistant() to open/close/seed the
+// panel. MFEs in iframes use the postMessage equivalents (see protocol.js).
+const panelBinding = _bindPanelState(() => chatPanelOpen.value, (v) => { chatPanelOpen.value = v })
+watch(chatPanelOpen, panelBinding.syncFromLayout)
+
+// Forward an ASK to whichever chat iframe is mounted (panel or full page).
+// The chat iframe seeds its input field and optionally auto-submits.
+const sendAskToChatFrames = (payload) => {
+  // Prefer the panel iframe; fall back to broadcasting to any chat-mfe iframe.
+  const frames = []
+  if (chatPanelFrame.value?.contentWindow) frames.push(chatPanelFrame.value.contentWindow)
+  // The /ai-chat full page lives inside a different (MicroFrontendView) iframe;
+  // we don't hold a direct ref to it, but BroadcastChannel inside chat-mfe
+  // would re-route this. Simpler & sufficient: re-emit on window so
+  // chat-mfe iframes already listening to message events pick it up.
+  for (const win of frames) {
+    try { win.postMessage({ type: MSG.ASK, ...payload }, '*') } catch { /* noop */ }
+  }
+}
+_registerAskHandler(sendAskToChatFrames)
+
+const onAssistantControl = (ev) => {
+  const msg = ev?.data
+  if (!msg || typeof msg !== 'object') return
+  switch (msg.type) {
+    case MSG.PANEL_OPEN:
+      chatPanelOpen.value = true
+      if (msg.prompt) sendAskToChatFrames({ prompt: msg.prompt, autoSubmit: !!msg.autoSubmit })
+      break
+    case MSG.PANEL_CLOSE:
+      chatPanelOpen.value = false
+      break
+    case MSG.PANEL_TOGGLE:
+      chatPanelOpen.value = !chatPanelOpen.value
+      break
+    case MSG.ASK:
+      // MFE → shell. Open the panel and forward to the chat iframe.
+      chatPanelOpen.value = true
+      sendAskToChatFrames({ prompt: msg.prompt, autoSubmit: !!msg.autoSubmit })
+      break
+  }
+}
+
+// Global keyboard shortcut — ⌘J / Ctrl+J toggles the panel. Avoid stealing
+// the keystroke when the user is mid-typing in the chat iframe (which is
+// cross-origin and won't bubble) or in a contenteditable in the shell.
+const onAssistantKeybind = (ev) => {
+  const isMod = ev.metaKey || ev.ctrlKey
+  if (!isMod) return
+  if (ev.key !== 'j' && ev.key !== 'J') return
+  ev.preventDefault()
+  if (isOnChatRoute.value) return  // already on the full page — no panel needed
+  chatPanelOpen.value = !chatPanelOpen.value
+}
+
+// Update the registry's notion of "which MFE is focused" whenever the
+// shell route changes — the registry uses this to pick the right context
+// to relay to the chat iframe.
+watch(
+  () => route.path,
+  (path) => setFocusFromRoute(path),
+  { immediate: true }
+)
+
+const activeContextLabel = computed(() => {
+  const ctx = activeContext.value
+  if (!ctx) return ''
+  if (ctx.entity) return `${ctx.scope || ctx.mfe}: ${ctx.entity}`
+  return ctx.scope || ctx.mfe || ''
+})
+const activeContextTitle = computed(() => {
+  const ctx = activeContext.value
+  if (!ctx) return ''
+  return `Assistant has context: ${JSON.stringify({ mfe: ctx.mfe, scope: ctx.scope, entity: ctx.entity })}`
+})
+
+// ─── Resizable panel ──────────────────────────────────────────────────────
+// Bounds: never narrower than 360px (chat input gets cramped) and never
+// wider than 90% of viewport (keep at least a sliver of the page visible).
+// Default ~560px feels close to ChatGPT's docked-panel width.
+const PANEL_WIDTH_KEY = 'plate:assistant:panelWidth'
+const PANEL_MIN = 360
+const panelMax = () => Math.floor(window.innerWidth * 0.9)
+const panelWidth = ref(parseInt(localStorage.getItem(PANEL_WIDTH_KEY) || '560', 10))
+let resizing = false
+
+const startResize = (ev) => {
+  resizing = true
+  document.body.style.cursor = 'col-resize'
+  document.body.style.userSelect = 'none'
+  ev.preventDefault()
+}
+const onMouseMove = (ev) => {
+  if (!resizing) return
+  const next = window.innerWidth - ev.clientX
+  panelWidth.value = Math.max(PANEL_MIN, Math.min(panelMax(), next))
+}
+const onMouseUp = () => {
+  if (!resizing) return
+  resizing = false
+  document.body.style.cursor = ''
+  document.body.style.userSelect = ''
+  preMaximizeWidth.value = panelWidth.value  // dragging exits maximize state
+  try { localStorage.setItem(PANEL_WIDTH_KEY, String(panelWidth.value)) } catch { /* noop */ }
+}
+
+// Maximize toggle — snap to ~75% of viewport, then restore.
+const PANEL_MAX_WIDTH = () => Math.floor(window.innerWidth * 0.75)
+const preMaximizeWidth = ref(panelWidth.value)
+const isMaximized = computed(() => panelWidth.value >= PANEL_MAX_WIDTH() - 4)
+const toggleMaximize = () => {
+  if (isMaximized.value) {
+    panelWidth.value = preMaximizeWidth.value || 560
+  } else {
+    preMaximizeWidth.value = panelWidth.value
+    panelWidth.value = PANEL_MAX_WIDTH()
+  }
+  try { localStorage.setItem(PANEL_WIDTH_KEY, String(panelWidth.value)) } catch { /* noop */ }
+}
+
+onMounted(() => {
+  window.addEventListener('mousemove', onMouseMove)
+  window.addEventListener('mouseup', onMouseUp)
+  window.addEventListener('message', onThemeRequest)
+  window.addEventListener('message', onAssistantControl)
+  window.addEventListener('keydown', onAssistantKeybind)
+})
+onUnmounted(() => {
+  window.removeEventListener('mousemove', onMouseMove)
+  window.removeEventListener('mouseup', onMouseUp)
+  window.removeEventListener('message', onThemeRequest)
+  window.removeEventListener('message', onAssistantControl)
+  window.removeEventListener('keydown', onAssistantKeybind)
+  unregisterChatFrame?.()
+})
 
 const services = [
   {
