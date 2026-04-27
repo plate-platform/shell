@@ -407,6 +407,13 @@ const sendThemeToChatFrame = () => {
   catch { /* iframe gone */ }
 }
 
+const sendTokenToChatFrame = (win) => {
+  const target = win ?? chatPanelFrame.value?.contentWindow
+  if (!target) return
+  const token = window.__PLATE_AUTH_TOKEN__ || localStorage.getItem('plate_auth_token') || ''
+  try { target.postMessage({ type: 'plate:auth:token', token }, '*') } catch { /* noop */ }
+}
+
 const onChatPanelLoad = () => {
   // The chat iframe is at a different origin (3006). Register its
   // contentWindow with the assistant registry for context relay, and
@@ -414,6 +421,11 @@ const onChatPanelLoad = () => {
   unregisterChatFrame?.()
   unregisterChatFrame = registerChatFrame(chatPanelFrame.value?.contentWindow)
   sendThemeToChatFrame()
+  sendTokenToChatFrame()
+}
+
+const onTokenChanged = (ev) => {
+  sendTokenToChatFrame()
 }
 
 // Reply to the chat iframe's theme:request handshake.
@@ -554,6 +566,7 @@ onMounted(() => {
   window.addEventListener('message', onThemeRequest)
   window.addEventListener('message', onAssistantControl)
   window.addEventListener('keydown', onAssistantKeybind)
+  window.addEventListener('plate:auth:token-changed', onTokenChanged)
 })
 onUnmounted(() => {
   window.removeEventListener('mousemove', onMouseMove)
@@ -561,6 +574,7 @@ onUnmounted(() => {
   window.removeEventListener('message', onThemeRequest)
   window.removeEventListener('message', onAssistantControl)
   window.removeEventListener('keydown', onAssistantKeybind)
+  window.removeEventListener('plate:auth:token-changed', onTokenChanged)
   unregisterChatFrame?.()
 })
 
