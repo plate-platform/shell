@@ -290,7 +290,7 @@
            localStorage + BroadcastChannel (see chat-mfe/AIChatView). -->
       <div
         :style="{ width: showChatPanel ? `${panelWidth}px` : '0' }"
-        class="flex-shrink-0 overflow-hidden transition-[width] duration-300 ease-out relative"
+        :class="['flex-shrink-0 overflow-hidden relative', isResizing ? '' : 'transition-[width] duration-300 ease-out']"
       >
         <div :style="{ width: `${panelWidth}px` }" class="h-full flex flex-col bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700">
           <!-- Panel header -->
@@ -331,12 +331,19 @@
               </button>
             </div>
           </div>
-          <!-- Drag handle for resize -->
+          <!-- Drag handle — wider hit area with visible indicator -->
           <div
             v-if="showChatPanel"
             @mousedown="startResize"
-            class="absolute top-0 left-0 bottom-0 w-1 cursor-col-resize hover:bg-violet-500/30 z-10"
+            class="absolute top-0 left-0 bottom-0 w-3 cursor-col-resize z-20 group"
             title="Drag to resize"
+          >
+            <div class="absolute top-0 left-0 bottom-0 w-1 bg-slate-200 dark:bg-slate-700 group-hover:bg-violet-500/50 transition-colors duration-150"></div>
+          </div>
+          <!-- Resize overlay — blocks iframe from stealing mouse events while dragging -->
+          <div
+            v-if="isResizing"
+            class="absolute inset-0 z-10 cursor-col-resize"
           ></div>
           <!-- Chat iframe -->
           <div class="flex-1 overflow-hidden">
@@ -524,25 +531,25 @@ const PANEL_WIDTH_KEY = 'plate:assistant:panelWidth'
 const PANEL_MIN = 360
 const panelMax = () => Math.floor(window.innerWidth * 0.9)
 const panelWidth = ref(parseInt(localStorage.getItem(PANEL_WIDTH_KEY) || '560', 10))
-let resizing = false
+const isResizing = ref(false)
 
 const startResize = (ev) => {
-  resizing = true
+  isResizing.value = true
   document.body.style.cursor = 'col-resize'
   document.body.style.userSelect = 'none'
   ev.preventDefault()
 }
 const onMouseMove = (ev) => {
-  if (!resizing) return
+  if (!isResizing.value) return
   const next = window.innerWidth - ev.clientX
   panelWidth.value = Math.max(PANEL_MIN, Math.min(panelMax(), next))
 }
 const onMouseUp = () => {
-  if (!resizing) return
-  resizing = false
+  if (!isResizing.value) return
+  isResizing.value = false
   document.body.style.cursor = ''
   document.body.style.userSelect = ''
-  preMaximizeWidth.value = panelWidth.value  // dragging exits maximize state
+  preMaximizeWidth.value = panelWidth.value
   try { localStorage.setItem(PANEL_WIDTH_KEY, String(panelWidth.value)) } catch { /* noop */ }
 }
 
