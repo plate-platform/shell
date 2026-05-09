@@ -100,6 +100,13 @@ const router = createRouter({
           props: { mfeName: 'plateai' },
           meta: { title: 'Plate AI' }
         },
+        {
+          path: 'agents/:pathMatch(.*)*',
+          name: 'agents',
+          component: () => import('@/views/MicroFrontendView.vue'),
+          props: { mfeName: 'agents' },
+          meta: { title: 'Agent Factory' }
+        },
 
       ]
     }

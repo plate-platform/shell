@@ -387,6 +387,7 @@ import {
   ArrowsPointingOutIcon,
   ArrowsPointingInIcon,
   ArrowTopRightOnSquareIcon,
+  CpuChipIcon,
 } from '@heroicons/vue/24/outline'
 
 const config = window.__PLATE_CONFIG__ || {}
@@ -609,6 +610,13 @@ const services = [
     name: 'Assure',
     path: '/assure/test-projects',
     icon: BeakerIcon,
+  },
+  {
+    name: 'Agent Factory',
+    path: '/agents',
+    icon: CpuChipIcon,
+    badge: 'NEW',
+    badgeClass: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300'
   },
 ]
 </script>

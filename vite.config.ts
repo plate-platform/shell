@@ -15,6 +15,7 @@ export default defineConfig({
         flowsMfe: 'http://localhost:3004/remoteEntry.js',
         plateaiMfe: 'http://localhost:3005/remoteEntry.js',
         chatMfe: 'http://localhost:3006/remoteEntry.js',
+        agentsMfe: 'http://localhost:3007/remoteEntry.js',
       },
       shared: ['vue', 'vue-router', 'pinia']
     })
