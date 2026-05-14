@@ -39,4 +39,21 @@ window.__PLATE_CONFIG__ = {
   // Features
   ENABLE_DARK_MODE: true,
   ENABLE_ANALYTICS: false,
+
+  MFE_REMOTES: {
+    originMfe:    { url: 'http://localhost:3001/remoteEntry.js', required: true },
+    workloadsMfe: { url: 'http://localhost:3002/remoteEntry.js', required: true },
+    assureMfe:    { url: 'http://localhost:3003/remoteEntry.js', required: true },
+    flowsMfe:     { url: 'http://localhost:3004/remoteEntry.js', required: true },
+    plateaiMfe:   { url: 'http://localhost:3005/remoteEntry.js', required: false },
+    chatMfe:      { url: 'http://localhost:3006/remoteEntry.js', required: false },
+    agentsMfe:    { url: 'http://localhost:3007/remoteEntry.js', required: false },
+  },
+  FEATURE_ENDPOINTS: [
+    'http://localhost:8081/api/v1',
+    'http://localhost:8085/api/v1',
+    'http://localhost:8086/api/v1',
+    'http://localhost:8088/api/v1',
+    'http://localhost:8089/api/v1',
+  ],
 }

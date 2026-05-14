@@ -247,12 +247,14 @@
               >
                 <MagnifyingGlassIcon class="w-5 h-5" />
               </button>
+              <ExtensionSlot name="shell.topnav.right" :context="{ user: userProfile }" />
             </div>
           </div>
         </header>
 
         <!-- Content Area -->
         <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900">
+          <ExtensionSlot name="shell.global-banner" :context="{}" />
           <router-view />
         </main>
       </div>
@@ -368,6 +370,7 @@ import { useRoute } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import { useDarkMode } from '@/composables/useDarkMode'
 import UserMenu from '@/components/UserMenu.vue'
+import { ExtensionSlot } from '@plate/shell-sdk'
 import { activeContext, setFocusFromRoute, registerChatFrame } from '@/assistant/registry'
 import { MSG } from '@/assistant/protocol'
 import { _bindPanelState, _registerAskHandler } from '@/assistant/usePlateAssistant'
