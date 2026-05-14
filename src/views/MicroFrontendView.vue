@@ -30,6 +30,7 @@
 
 <script setup>
 import { computed, ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import { ExclamationTriangleIcon } from '@heroicons/vue/24/outline'
 
@@ -42,6 +43,7 @@ const props = defineProps({
 
 const error = ref(null)
 const mfeIframe = ref(null)
+const route = useRoute()
 const { isAuthenticated, isAuthEnabled } = useAuth()
 
 // Send token, permissions, and theme to iframe when it loads
@@ -215,11 +217,17 @@ function getMfeTargetOrigin(url) {
 }
 
 const mfeUrl = computed(() => {
-  const url = mfeUrls[props.mfeName]
-  if (!url) {
+  const base = mfeUrls[props.mfeName]
+  if (!base) {
     error.value = `Unknown micro frontend: ${props.mfeName}`
     return ''
   }
+  // Deep-link: pass sub-path so the MFE navigates to the right page on initial load.
+  // route.params.pathMatch stays stable during in-iframe navigation (MFE uses
+  // window.history.pushState which bypasses Vue Router), so this doesn't cause reloads.
+  const pathMatch = route.params.pathMatch
+  const subPath = Array.isArray(pathMatch) ? pathMatch.join('/') : (pathMatch || '')
+  const url = subPath ? `${base}/${props.mfeName}/${subPath}` : base
   console.log(`Loading ${props.mfeName} micro frontend from ${url}`)
   return url
 })
