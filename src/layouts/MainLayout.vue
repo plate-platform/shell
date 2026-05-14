@@ -371,6 +371,7 @@ import { useAuth } from '@/composables/useAuth'
 import { useDarkMode } from '@/composables/useDarkMode'
 import UserMenu from '@/components/UserMenu.vue'
 import { ExtensionSlot } from '@plate/shell-sdk'
+import { manifests } from '@/router/registry'
 import { activeContext, setFocusFromRoute, registerChatFrame } from '@/assistant/registry'
 import { MSG } from '@/assistant/protocol'
 import { _bindPanelState, _registerAskHandler } from '@/assistant/usePlateAssistant'
@@ -589,38 +590,23 @@ onUnmounted(() => {
   unregisterChatFrame?.()
 })
 
-const services = [
-  {
-    name: 'Origin',
-    path: '/origin',
-    icon: ServerIcon,
-    badge: 'NEW',
-    badgeClass: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
-  },
-  {
-    name: 'Workloads',
-    path: '/workloads',
-    icon: CubeIcon,
-  },
-  {
-    name: 'Flows',
-    path: '/flows',
-    icon: RocketLaunchIcon,
-    badge: '3',
-    badgeClass: 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300'
-  },
-  {
-    name: 'Assure',
-    path: '/assure/test-projects',
-    icon: BeakerIcon,
-  },
-  {
-    name: 'Agent Factory',
-    path: '/agents',
-    icon: CpuChipIcon,
-    badge: 'NEW',
-    badgeClass: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300'
-  },
-]
+const iconMap = {
+  ServerIcon,
+  CubeIcon,
+  RocketLaunchIcon,
+  BeakerIcon,
+  CpuChipIcon,
+  SparklesIcon,
+}
+
+const services = computed(() =>
+  manifests.value
+    .flatMap(m => m.navItems ?? [])
+    .map(item => ({
+      name: item.label,
+      path: item.path,
+      icon: iconMap[item.icon] ?? CubeIcon,
+    }))
+)
 </script>
 

@@ -10,29 +10,16 @@ const router = createRouter({
     {
       path: '/',
       redirect: (to) => {
-        // Check if auth is enabled
         const config = window.__PLATE_CONFIG__ || {}
         const authEnabled = config.AUTH_ENABLED !== false
-        
-        if (!authEnabled) {
-          return '/dashboard'
-        }
-        
-        // Check if user is authenticated
-        const oidcStorageKey = Object.keys(localStorage).find(key => 
+        if (!authEnabled) return '/dashboard'
+        const oidcStorageKey = Object.keys(localStorage).find(key =>
           key.startsWith('oidc.user:') || key.startsWith('user:')
         )
-        
         if (oidcStorageKey) {
           const userData = JSON.parse(localStorage.getItem(oidcStorageKey))
-          const isAuthenticated = userData && !userData.expired && userData.access_token
-          
-          if (isAuthenticated) {
-            return '/dashboard'
-          }
+          if (userData && !userData.expired && userData.access_token) return '/dashboard'
         }
-        
-        // Not authenticated, redirect to login
         return '/login'
       }
     },
@@ -49,7 +36,9 @@ const router = createRouter({
       meta: { public: true, title: 'Completing Sign In' }
     },
     {
+      // Named 'layout' so registry.registerMfe() can inject child routes via router.addRoute('layout', ...)
       path: '/',
+      name: 'layout',
       component: MainLayout,
       children: [
         {
@@ -65,114 +54,40 @@ const router = createRouter({
           props: { mfeName: 'chat' },
           meta: { title: 'AI Chat' }
         },
-        {
-          path: 'origin/:pathMatch(.*)*',
-          name: 'origin',
-          component: () => import('@/views/MicroFrontendView.vue'),
-          props: { mfeName: 'origin' },
-          meta: { title: 'Origin' }
-        },
-        {
-          path: 'workloads/:pathMatch(.*)*',
-          name: 'workloads',
-          component: () => import('@/views/MicroFrontendView.vue'),
-          props: { mfeName: 'workloads' },
-          meta: { title: 'Workloads' }
-        },
-        {
-          path: 'flows/:pathMatch(.*)*',
-          name: 'flows',
-          component: () => import('@/views/MicroFrontendView.vue'),
-          props: { mfeName: 'flows' },
-          meta: { title: 'Flows' }
-        },
-        {
-          path: 'assure/:pathMatch(.*)*',
-          name: 'assure',
-          component: () => import('@/views/MicroFrontendView.vue'),
-          props: { mfeName: 'assure' },
-          meta: { title: 'Assure' }
-        },
-        {
-          path: 'plateai/:pathMatch(.*)*',
-          name: 'plateai',
-          component: () => import('@/views/MicroFrontendView.vue'),
-          props: { mfeName: 'plateai' },
-          meta: { title: 'Plate AI' }
-        },
-        {
-          path: 'agents/:pathMatch(.*)*',
-          name: 'agents',
-          component: () => import('@/views/MicroFrontendView.vue'),
-          props: { mfeName: 'agents' },
-          meta: { title: 'Agent Factory' }
-        },
-
+        // MFE routes are added dynamically by registry.registerMfe() in main.js
       ]
     }
   ]
 })
 
-// Navigation guard for authentication
 router.beforeEach((to, from, next) => {
   const config = window.__PLATE_CONFIG__ || {}
   const authEnabled = config.AUTH_ENABLED !== false
-  
-  // If auth is disabled, allow all routes
-  if (!authEnabled) {
-    next()
-    return
-  }
 
-  // Public routes that don't require authentication
-  if (to.meta.public) {
-    next()
-    return
-  }
+  if (!authEnabled) { next(); return }
+  if (to.meta.public) { next(); return }
 
-  // Check if user is authenticated
-  // We check localStorage directly since composable might not be initialized yet
-  const oidcStorageKey = Object.keys(localStorage).find(key => 
+  const oidcStorageKey = Object.keys(localStorage).find(key =>
     key.startsWith('oidc.user:') || key.startsWith('user:')
   )
-  
+
   if (oidcStorageKey) {
     try {
       const userData = JSON.parse(localStorage.getItem(oidcStorageKey))
-      
-      // Check if token exists and is not expired
       if (userData && userData.access_token) {
-        // Check expiration
         const now = Math.floor(Date.now() / 1000)
-        const isExpired = userData.expires_at && userData.expires_at <= now
-        
-        if (!isExpired) {
-          next()
-          return
-        } else {
-          // Token expired, clean up and redirect to login
-          console.log('Token expired in router guard, cleaning up')
-          localStorage.removeItem(oidcStorageKey)
-          localStorage.removeItem('plate_auth_token')
-          next({
-            path: '/login',
-            query: { redirect: to.fullPath, expired: 'true' }
-          })
-          return
-        }
+        if (!userData.expires_at || userData.expires_at > now) { next(); return }
+        localStorage.removeItem(oidcStorageKey)
+        localStorage.removeItem('plate_auth_token')
+        next({ path: '/login', query: { redirect: to.fullPath, expired: 'true' } })
+        return
       }
-    } catch (err) {
-      console.error('Error parsing user data:', err)
-      // Clean up corrupted data
+    } catch {
       localStorage.removeItem(oidcStorageKey)
     }
   }
 
-  // Not authenticated, redirect to login
-  next({
-    path: '/login',
-    query: { redirect: to.fullPath }
-  })
+  next({ path: '/login', query: { redirect: to.fullPath } })
 })
 
 export default router
