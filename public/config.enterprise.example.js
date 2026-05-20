@@ -19,12 +19,12 @@ window.__PLATE_CONFIG__ = {
   // Authentication — enabled for enterprise. Replace the placeholders below
   // with values from your Authentik admin UI (Applications → Providers).
   AUTH_ENABLED: true,
-  AUTH_AUTHORITY:                'https://authentik.example.com/application/o/plate-local/',
-  AUTH_CLIENT_ID:                'REPLACE_WITH_AUTHENTIK_CLIENT_ID',
+  AUTH_AUTHORITY:                'https://authentik.konsolit.org/application/o/plate-local/',
+  AUTH_CLIENT_ID:                'LL5SrnhX42gRML23o1DWpn9d09IWUIMKcPZXhtmt',
   AUTH_REDIRECT_URI:             'http://localhost:3000/auth/callback',
   AUTH_POST_LOGOUT_REDIRECT_URI: 'http://localhost:3000/',
   AUTH_SCOPE:                    'openid profile email',
-  AUTH_END_SESSION_ENDPOINT:     'https://authentik.example.com/application/o/plate-local/end-session/',
+  AUTH_END_SESSION_ENDPOINT:     'https://authentik.konsolit.org/application/o/plate-local/end-session/',
 
   // API endpoints. The assure binary on :8085 is the enterprise overlay
   // (assure-enterprise) which replaces the OSS assure binary on the same
