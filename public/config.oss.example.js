@@ -29,6 +29,7 @@ window.__PLATE_CONFIG__ = {
   WORKLOADS_MFE_URL:      'http://localhost:3002',
   ASSURE_MFE_URL:         'http://localhost:3003',
   FLOWS_MFE_URL:          'http://localhost:3004',
+  COST_MFE_URL:           'http://localhost:3008',
 
   ENABLE_DARK_MODE: true,
   ENABLE_ANALYTICS: false,

@@ -229,7 +229,8 @@ const mfeUrls = {
   flows: _cfg.FLOWS_MFE_URL || 'http://localhost:3004',
   plateai: _cfg.PLATEAI_MFE_URL || 'http://localhost:3005',
   chat: _cfg.CHAT_MFE_URL || 'http://localhost:3006',
-  agents: _cfg.AGENTS_MFE_URL || 'http://localhost:3007'
+  agents: _cfg.AGENTS_MFE_URL || 'http://localhost:3007',
+  cost: _cfg.COST_MFE_URL || 'http://localhost:3008'
 }
 
 // postMessage requires an absolute origin (or '*'), not a relative path.
