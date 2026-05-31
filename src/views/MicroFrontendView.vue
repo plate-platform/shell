@@ -168,28 +168,55 @@ onMounted(() => {
     if (event.data?.type === 'plate:mfe:route-change' && event.data?.mfe === props.mfeName) {
       const newPath = event.data.path
       console.log(`[Shell] MFE ${props.mfeName} route changed to:`, newPath)
-      
+
       // Update shell router without triggering iframe reload
       if (window.location.pathname !== newPath) {
         window.history.pushState({}, '', newPath)
       }
     }
   }
-  
+
+  // Respond to a token pull from the embedded MFE. The load-time/token-change
+  // broadcasts above are timing-dependent (an iframe that finishes booting
+  // after the shell already broadcast its token never receives it). Letting the
+  // MFE ask for the token when its own listener is ready closes that race —
+  // the iframe requests on mount and we reply with the current token.
+  const handleTokenRequest = (event) => {
+    if (event.data?.type === 'plate:auth:request-token') {
+      const token = window.__PLATE_AUTH_TOKEN__ || localStorage.getItem('plate_auth_token')
+      const authEnabled = (window.__PLATE_CONFIG__ || {}).AUTH_ENABLED !== false
+      if (token) {
+        console.log(`[MFE: ${props.mfeName}] Token requested by iframe, replying`)
+        safeSend({ type: 'plate:auth:token', token })
+        const permissions = window.__PLATE_USER_PERMISSIONS__
+        if (permissions) safeSend({ type: 'plate:permissions:changed', permissions })
+      } else if (!authEnabled) {
+        // OSS / auth-disabled mode: no token will ever come. Tell the MFE to
+        // render anyway — its backend isn't enforcing auth either.
+        console.log(`[MFE: ${props.mfeName}] Auth disabled, signalling MFE to render`)
+        safeSend({ type: 'plate:auth:disabled' })
+      } else {
+        console.warn(`[MFE: ${props.mfeName}] Token requested by iframe but none available yet`)
+      }
+    }
+  }
+
   themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class']
   })
-  
+
   window.addEventListener('plate:auth:token-changed', handleTokenChange)
   window.addEventListener('plate:permissions:changed', handlePermissionsChange)
   window.addEventListener('message', handleMfeRouteChange)
-  
+  window.addEventListener('message', handleTokenRequest)
+
   // Cleanup on unmount
   return () => {
     window.removeEventListener('plate:auth:token-changed', handleTokenChange)
     window.removeEventListener('plate:permissions:changed', handlePermissionsChange)
     window.removeEventListener('message', handleMfeRouteChange)
+    window.removeEventListener('message', handleTokenRequest)
     themeObserver.disconnect()
   }
 })
