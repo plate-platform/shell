@@ -22,6 +22,7 @@ window.__PLATE_CONFIG__ = {
   ASSURE_API_URL:         'http://localhost:8085/api/v1',
   WORKLOADS_API_URL:      'http://localhost:8088/api/v1',
   AI_CHAT_API_URL:        'http://localhost:3010',
+  COST_API_URL:           'http://localhost:8090',
 
   // Legacy per-MFE URLs (MFE_REMOTES below is the authoritative federation map).
   INFRASTRUCTURE_MFE_URL: 'http://localhost:3001',
@@ -41,6 +42,7 @@ window.__PLATE_CONFIG__ = {
     plateaiMfe:   { url: 'http://localhost:3005/remoteEntry.js', required: false },
     chatMfe:      { url: 'http://localhost:3006/remoteEntry.js', required: false },
     agentsMfe:    { url: 'http://localhost:3007/remoteEntry.js', required: false },
+    costMfe:      { url: 'http://localhost:3008/remoteEntry.js', required: false },
   },
 
   FEATURE_ENDPOINTS: [

@@ -34,6 +34,7 @@ window.__PLATE_CONFIG__ = {
   ASSURE_API_URL:         'http://localhost:8085/api/v1',
   WORKLOADS_API_URL:      'http://localhost:8088/api/v1',
   AI_CHAT_API_URL:        'http://localhost:3010',
+  COST_API_URL:           'http://localhost:8090',
 
   INFRASTRUCTURE_MFE_URL: 'http://localhost:3001',
   WORKLOADS_MFE_URL:      'http://localhost:3002',
@@ -54,6 +55,7 @@ window.__PLATE_CONFIG__ = {
     plateaiMfe:   { url: 'http://localhost:3005/remoteEntry.js', required: false },
     chatMfe:      { url: 'http://localhost:3006/remoteEntry.js', required: false },
     agentsMfe:    { url: 'http://localhost:3007/remoteEntry.js', required: false },
+    costMfe:      { url: 'http://localhost:3008/remoteEntry.js', required: false },
     // Enterprise overlays.
     shellOverlay:               { url: 'http://localhost:3100/remoteEntry.js', required: false },
     assureEnterpriseMfe:        { url: 'http://localhost:3103/remoteEntry.js', required: false },

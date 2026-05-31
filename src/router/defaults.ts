@@ -68,4 +68,15 @@ export const defaultManifests: MfeManifest[] = [
       meta: { title: 'Plate AI' },
     }],
   },
+  {
+    name: 'cost',
+    routes: [{
+      path: 'cost/:pathMatch(.*)*',
+      name: 'cost',
+      component: mfeView,
+      props: { mfeName: 'cost' },
+      meta: { title: 'AI Cost' },
+    }],
+    navItems: [{ label: 'AI Cost', path: '/cost', icon: 'CurrencyDollarIcon' }],
+  },
 ]

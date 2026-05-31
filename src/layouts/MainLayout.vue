@@ -392,6 +392,7 @@ import {
   ArrowsPointingInIcon,
   ArrowTopRightOnSquareIcon,
   CpuChipIcon,
+  CurrencyDollarIcon,
 } from '@heroicons/vue/24/outline'
 
 const config = window.__PLATE_CONFIG__ || {}
@@ -597,6 +598,7 @@ const iconMap = {
   BeakerIcon,
   CpuChipIcon,
   SparklesIcon,
+  CurrencyDollarIcon,
 }
 
 const services = computed(() =>
