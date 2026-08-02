@@ -20,10 +20,20 @@ for (const manifest of defaultManifests) {
   registerMfe(manifest)
 }
 
-const remoteEntries = Object.entries(config.MFE_REMOTES ?? {}).map(([name, remote]) => ({
-  name,
-  entry: remote.url,
-}))
+// agentsFactoryEnterpriseMfe is never actually in the federation chain under
+// `vite dev` — @originjs/vite-plugin-federation only serves a working
+// remoteEntry.js from a production build (see
+// plate-platform-enterprise/mfe/CLAUDE.md). Under dev its remoteEntry.js just
+// 404s to the SPA's index.html, so it's loaded below as a direct dev-server
+// import of its manifest source instead.
+const DIRECT_IMPORT_MFES = new Set(['agentsFactoryEnterpriseMfe'])
+
+const remoteEntries = Object.entries(config.MFE_REMOTES ?? {})
+  .filter(([name]) => !DIRECT_IMPORT_MFES.has(name))
+  .map(([name, remote]) => ({
+    name,
+    entry: remote.url,
+  }))
 
 if (remoteEntries.length > 0) {
   init({
@@ -35,6 +45,25 @@ if (remoteEntries.length > 0) {
       pinia: { singleton: true },
     },
   })
+}
+
+for (const name of DIRECT_IMPORT_MFES) {
+  const remote = config.MFE_REMOTES?.[name]
+  if (!remote) continue
+  const manifestUrl = new URL('src/manifest.ts', remote.url).href
+  ;(async () => {
+    try {
+      const manifestMod = await import(/* @vite-ignore */ manifestUrl)
+      const manifest = manifestMod.default
+      if (manifest?.setup) {
+        manifest.setup()
+        registerMfe(manifest)
+        console.log(`[Shell] ✓ Registered ${name} (direct import)`)
+      }
+    } catch (e) {
+      console.warn(`[Shell] Failed to load ${name}:`, e.message)
+    }
+  })()
 }
 
 const app = createApp(App)
